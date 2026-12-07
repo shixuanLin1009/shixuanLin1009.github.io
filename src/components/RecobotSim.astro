@@ -1,0 +1,446 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+
+const labels = {
+  idle: t(locale, 'demo.status.idle'),
+  falling: t(locale, 'demo.status.falling'),
+  caught: t(locale, 'demo.status.caught'),
+  missed: t(locale, 'demo.status.missed'),
+  yolo: 'YOLO',
+  kalman: t(locale, 'demo.mode.kalman'),
+  none: t(locale, 'demo.mode.none'),
+  frames: t(locale, 'demo.frames'),
+};
+---
+
+<section class="recobot-sim card not-prose mb-10 overflow-hidden" data-labels={JSON.stringify(labels)}>
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-3">
+    <p class="eyebrow">{t(locale, 'demo.title')}</p>
+    <p class="font-mono text-xs text-muted">
+      <span data-out="status">{labels.idle}</span> · {t(locale, 'demo.score')} <span data-out="score">0 / 0</span>
+    </p>
+  </div>
+
+  <div class="grid md:grid-cols-[1fr_260px]">
+    <div class="relative aspect-square min-h-[300px] bg-bg sm:aspect-[4/3] md:aspect-auto">
+      <canvas data-view="world" class="absolute inset-0 h-full w-full touch-none"></canvas>
+      <p data-out="fallback" class="absolute inset-0 hidden place-items-center p-6 text-center text-sm text-muted">{t(locale, 'demo.webgl')}</p>
+    </div>
+
+    <div class="space-y-4 border-t border-line p-4 md:border-t-0 md:border-l">
+      <div>
+        <p class="mb-1.5 font-mono text-[11px] text-muted">{t(locale, 'demo.camera')}</p>
+        <div class="relative mx-auto aspect-square max-w-[220px] overflow-hidden rounded-lg border border-line bg-black md:max-w-none">
+          <canvas data-view="robot" class="absolute inset-0 h-full w-full"></canvas>
+          <canvas data-view="overlay" width="320" height="320" class="absolute inset-0 h-full w-full"></canvas>
+        </div>
+        <dl class="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono text-[11px] text-muted">
+          <dt>{t(locale, 'demo.error')}</dt>
+          <dd class="text-right text-fg" data-out="error">—</dd>
+          <dt>{t(locale, 'demo.wheels')}</dt>
+          <dd class="text-right text-fg" data-out="wheels">—</dd>
+        </dl>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn-primary" data-action="drop"><Icon name="play" size={13} />{t(locale, 'demo.drop')}</button>
+        <button type="button" class="btn" data-action="reset">{t(locale, 'demo.reset')}</button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <label class="flex items-center gap-2"><input type="checkbox" data-param="auto" class="accent-[var(--accent)]" />{t(locale, 'demo.auto')}</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-param="slow" class="accent-[var(--accent)]" />{t(locale, 'demo.slow')}</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-param="kalman" checked class="accent-[var(--accent)]" />{t(locale, 'demo.kalman')}</label>
+        <label class="block">
+          <span class="flex justify-between"><span>{t(locale, 'demo.miss')}</span><span class="font-mono text-muted" data-show="missRate"></span></span>
+          <input type="range" min="0" max="0.7" step="0.05" value="0.2" data-param="missRate" class="w-full accent-[var(--accent)]" />
+        </label>
+        <label class="block">
+          <span class="flex justify-between"><span>{t(locale, 'demo.latency')}</span><span class="font-mono text-muted" data-show="latency"></span></span>
+          <input type="range" min="0" max="8" step="1" value="2" data-param="latency" class="w-full accent-[var(--accent)]" />
+        </label>
+        <details>
+          <summary class="cursor-pointer text-muted">PID</summary>
+          <div class="mt-2 space-y-2">
+            <label class="block">
+              <span class="flex justify-between"><span>K<sub>p</sub></span><span class="font-mono text-muted" data-show="kp"></span></span>
+              <input type="range" min="0" max="6" step="0.1" value="2.6" data-param="kp" class="w-full accent-[var(--accent)]" />
+            </label>
+            <label class="block">
+              <span class="flex justify-between"><span>K<sub>i</sub></span><span class="font-mono text-muted" data-show="ki"></span></span>
+              <input type="range" min="0" max="2" step="0.05" value="0.4" data-param="ki" class="w-full accent-[var(--accent)]" />
+            </label>
+            <label class="block">
+              <span class="flex justify-between"><span>K<sub>d</sub></span><span class="font-mono text-muted" data-show="kd"></span></span>
+              <input type="range" min="0" max="1" step="0.05" value="0.25" data-param="kd" class="w-full accent-[var(--accent)]" />
+            </label>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <p class="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">{t(locale, 'demo.note')}</p>
+</section>
+
+<script>
+  import type { Material, MeshBasicMaterial } from 'three';
+  import { DEFAULTS, FOCAL, IMG, PAPER, ROBOT, RecobotSim, type Params } from './recobot/sim';
+
+  type Labels = Record<string, string>;
+
+  for (const root of document.querySelectorAll<HTMLElement>('.recobot-sim')) {
+    const labels: Labels = JSON.parse(root.dataset.labels ?? '{}');
+    let started = false;
+    // three.js is loaded only when the demo scrolls into view.
+    new IntersectionObserver((entries, obs) => {
+      if (!entries[0].isIntersecting || started) return;
+      started = true;
+      obs.disconnect();
+      init(root, labels).catch(() => root.querySelector<HTMLElement>('[data-out="fallback"]')?.classList.replace('hidden', 'grid'));
+    }, { rootMargin: '200px' }).observe(root);
+  }
+
+  async function init(root: HTMLElement, labels: Labels) {
+    const THREE = await import('three');
+    const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
+
+    const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
+    const worldCanvas = $<HTMLCanvasElement>('[data-view="world"]');
+    const robotCanvas = $<HTMLCanvasElement>('[data-view="robot"]');
+    const overlay = $<HTMLCanvasElement>('[data-view="overlay"]').getContext('2d')!;
+    const out = (name: string) => $<HTMLElement>(`[data-out="${name}"]`);
+
+    const sim = new RecobotSim({ ...DEFAULTS }, (Date.now() & 0xffff) + 1);
+    const ui = { auto: false, slow: false };
+    let caught = 0;
+    let attempts = 0;
+    let settleTimer = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---------- scene ----------
+    const css = () => {
+      const s = getComputedStyle(document.documentElement);
+      const v = (n: string, d: string) => s.getPropertyValue(n).trim() || d;
+      return { bg: v('--bg', '#fafbfd'), fg: v('--fg', '#0f172a'), line: v('--line', '#e3e7ef'), accent: v('--accent', '#0e7490'), muted: v('--muted', '#5b6478') };
+    };
+    let colors = css();
+
+    const world = new THREE.WebGLRenderer({ canvas: worldCanvas, antialias: true });
+    const eye = new THREE.WebGLRenderer({ canvas: robotCanvas, antialias: true });
+    world.setPixelRatio(Math.min(devicePixelRatio, 2));
+    eye.setPixelRatio(1);
+
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    sun.position.set(2, 4, 1.5);
+    scene.add(sun);
+
+    const floorMat = new THREE.MeshStandardMaterial({ roughness: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    // Floor grid, 0.5 m spacing, drawn as thin flat strips (1px GL lines are not
+    // rendered by every WebGL implementation).
+    const gridMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.7, depthWrite: false });
+    const strip = new THREE.PlaneGeometry(20, 0.006);
+    strip.rotateX(-Math.PI / 2);
+    const grid = new THREE.InstancedMesh(strip, gridMat, 82);
+    const m = new THREE.Matrix4();
+    let n = 0;
+    for (let i = -10; i <= 10; i += 0.5) {
+      grid.setMatrixAt(n++, m.makeTranslation(0, 0, i));
+      grid.setMatrixAt(n++, m.makeRotationY(Math.PI / 2).setPosition(i, 0, 0));
+    }
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    const mat = (color: number | string, extra: object = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra });
+    const box = (w: number, h: number, d: number, m: Material) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+
+    // JetBot (local +x is forward, +z is the robot's right in three.js)
+    const robot = new THREE.Group();
+    const chassis = box(0.14, 0.05, 0.11, mat(0x8bd34a));
+    chassis.position.set(0, 0.05, 0);
+    const board = box(0.1, 0.016, 0.09, mat(0x1f2937));
+    board.position.set(-0.005, 0.083, 0);
+    robot.add(chassis, board);
+    for (const z of [-0.065, 0.065]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.02, 24), mat(0x111111));
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(0, 0.033, z);
+      robot.add(wheel);
+      const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.006, 0.13, 8), mat(0x111111));
+      antenna.position.set(-0.045, 0.15, z * 0.45);
+      antenna.rotation.x = z > 0 ? 0.15 : -0.15;
+      robot.add(antenna);
+    }
+    const caster = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), mat(0x444444));
+    caster.position.set(-0.06, 0.012, 0);
+    const cam = box(0.022, 0.022, 0.03, mat(0x111111));
+    cam.position.set(ROBOT.camForward, ROBOT.camHeight, 0);
+    cam.rotation.z = ROBOT.camPitch;
+    const mast = box(0.008, ROBOT.camHeight - 0.09, 0.008, mat(0x111111));
+    mast.position.set(ROBOT.camForward, (ROBOT.camHeight + 0.09) / 2, 0);
+    robot.add(caster, mast, cam);
+
+    // Basket: an open box in front, like the 3D-printed lattice basket
+    const basket = new THREE.Group();
+    const bs = ROBOT.basketSize;
+    const bh = ROBOT.basketRim;
+    const basketMat = mat(0x2563eb, { transparent: true, opacity: 0.55, side: THREE.DoubleSide });
+    const bottom = box(bs, 0.004, bs, basketMat);
+    bottom.position.y = 0.012;
+    basket.add(bottom);
+    for (const [x, z, w, d] of [
+      [bs / 2, 0, 0.004, bs],
+      [-bs / 2, 0, 0.004, bs],
+      [0, bs / 2, bs, 0.004],
+      [0, -bs / 2, bs, 0.004],
+    ]) {
+      const wall = box(w, bh - 0.01, d, basketMat);
+      wall.position.set(x, 0.01 + (bh - 0.01) / 2, z);
+      basket.add(wall);
+    }
+    basket.position.x = ROBOT.basketCenter;
+    robot.add(basket);
+    scene.add(robot);
+
+    // Paper and its shadow
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(PAPER.size, PAPER.size), mat(0xffffff, { side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.55 }));
+    paper.rotation.order = 'YXZ';
+    // A slightly larger grey sheet just behind the paper reads as its edge.
+    const paperBack = new THREE.Mesh(new THREE.PlaneGeometry(PAPER.size * 1.06, PAPER.size * 1.06), new THREE.MeshBasicMaterial({ color: 0x94a3b8, side: THREE.DoubleSide }));
+    paperBack.position.z = -0.0015;
+    paper.add(paperBack);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(PAPER.size * 0.55, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2;
+    scene.add(paper, shadow);
+    paper.visible = shadow.visible = false;
+
+    const applyTheme = () => {
+      colors = css();
+      world.setClearColor(colors.bg);
+      eye.setClearColor(0xcfd8e3);
+      floorMat.color.set(colors.bg).lerp(new THREE.Color(colors.line), 0.6);
+      scene.fog = new THREE.Fog(colors.bg, 3, 9);
+      gridMat.color.set(colors.line).lerp(new THREE.Color(colors.fg), 0.25);
+    };
+    applyTheme();
+    document.addEventListener('themechange', applyTheme);
+
+    // Cameras
+    const view = new THREE.PerspectiveCamera(45, 1, 0.01, 50);
+    view.position.set(-0.55, 0.85, 1.05);
+    const controls = new OrbitControls(view, worldCanvas);
+    controls.target.set(0.55, 0.35, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI / 2 - 0.05;
+    controls.enableZoom = false; // the distance is managed below to keep robot and paper in frame
+    controls.enablePan = false;
+    // Viewing direction: a fixed default until the visitor drags, then theirs.
+    const viewDir = new THREE.Vector3(-1, 0.8, 1).normalize();
+    let dragging = false;
+    controls.addEventListener('start', () => (dragging = true));
+    controls.addEventListener('end', () => {
+      dragging = false;
+      viewDir.copy(view.position).sub(controls.target).normalize();
+    });
+    const robotCam = new THREE.PerspectiveCamera((2 * Math.atan(IMG / 2 / FOCAL) * 180) / Math.PI, 1, 0.01, 30);
+
+    const resize = () => {
+      const r = worldCanvas.getBoundingClientRect();
+      world.setSize(r.width, r.height, false);
+      view.aspect = r.width / Math.max(r.height, 1);
+      view.updateProjectionMatrix();
+      eye.setSize(IMG, IMG, false);
+    };
+    new ResizeObserver(resize).observe(worldCanvas);
+    resize();
+
+    // ---------- controls ----------
+    const show = (key: string, value: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-show="${key}"]`);
+      if (el) el.textContent = value;
+    };
+    const fmt: Record<string, (v: number) => string> = {
+      missRate: (v) => `${Math.round(v * 100)}%`,
+      latency: (v) => `${v} ${labels.frames}`,
+      kp: (v) => v.toFixed(1),
+      ki: (v) => v.toFixed(2),
+      kd: (v) => v.toFixed(2),
+    };
+    for (const input of root.querySelectorAll<HTMLInputElement>('[data-param]')) {
+      const key = input.dataset.param!;
+      const sync = () => {
+        if (input.type === 'checkbox') {
+          if (key === 'auto' || key === 'slow') ui[key] = input.checked;
+          else (sim.params as Record<string, unknown>)[key] = input.checked;
+          if (key === 'auto' && input.checked && sim.status !== 'falling') drop();
+        } else {
+          const v = Number(input.value);
+          (sim.params as Record<string, unknown>)[key as keyof Params] = v;
+          show(key, fmt[key]?.(v) ?? String(v));
+        }
+      };
+      input.addEventListener('input', sync);
+      sync();
+    }
+
+    const drop = () => {
+      sim.drop();
+      attempts++;
+      settleTimer = 0;
+      paper.visible = shadow.visible = true;
+      updateScore();
+    };
+    const updateScore = () => {
+      out('score').textContent = `${caught} / ${attempts}`;
+    };
+    $('[data-action="drop"]').addEventListener('click', drop);
+    $('[data-action="reset"]').addEventListener('click', () => {
+      caught = attempts = 0;
+      sim.status = 'idle';
+      sim.x = sim.y = sim.theta = sim.v = sim.w = 0;
+      sim.frame = null;
+      paper.visible = shadow.visible = false;
+      updateScore();
+    });
+
+    // ---------- render ----------
+    const toThree = (x: number, y: number, z: number) => new THREE.Vector3(x, z, -y);
+
+    const drawOverlay = () => {
+      const g = overlay;
+      g.clearRect(0, 0, IMG, IMG);
+      g.strokeStyle = 'rgba(255,255,255,0.5)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(IMG / 2 - 8, IMG / 2);
+      g.lineTo(IMG / 2 + 8, IMG / 2);
+      g.moveTo(IMG / 2, IMG / 2 - 8);
+      g.lineTo(IMG / 2, IMG / 2 + 8);
+      g.stroke();
+      const f = sim.frame;
+      if (!f || sim.status !== 'falling') return;
+      g.font = '600 13px ui-monospace, monospace';
+      if (f.detection) {
+        const b = f.detection;
+        g.strokeStyle = '#22c55e';
+        g.lineWidth = 2;
+        g.strokeRect(b.u - b.s / 2, b.v - b.s / 2, b.s, b.s);
+      }
+      if (f.estimate) {
+        const b = f.estimate;
+        g.strokeStyle = '#f59e0b';
+        g.setLineDash([5, 4]);
+        g.lineWidth = 2;
+        g.strokeRect(b.u - b.s / 2, b.v - b.s / 2, b.s, b.s);
+        g.setLineDash([]);
+        if (f.velocity) {
+          g.beginPath();
+          g.moveTo(b.u, b.v);
+          g.lineTo(b.u + f.velocity.u * 6, b.v + f.velocity.v * 6);
+          g.stroke();
+        }
+        g.strokeStyle = 'rgba(245,158,11,0.6)';
+        g.beginPath();
+        g.moveTo(IMG / 2, IMG / 2);
+        g.lineTo(b.u, IMG / 2);
+        g.stroke();
+      }
+      const tag = labels[f.mode];
+      g.fillStyle = f.mode === 'yolo' ? '#22c55e' : f.mode === 'kalman' ? '#f59e0b' : '#94a3b8';
+      g.fillRect(8, 8, g.measureText(tag).width + 12, 20);
+      g.fillStyle = '#0b0e16';
+      g.fillText(tag, 14, 23);
+      g.fillStyle = 'rgba(255,255,255,0.8)';
+      g.fillText(`#${f.index}`, IMG - 48, 23);
+    };
+
+    let last = performance.now();
+    let running = false;
+    let visible = true;
+    const frame = (now: number) => {
+      if (!running) return;
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+
+      const before = sim.status;
+      sim.step(dt * (ui.slow ? 0.35 : 1));
+      if (before === 'falling' && sim.status !== 'falling') {
+        if (sim.status === 'caught') caught++;
+        updateScore();
+      }
+      if (sim.status === 'caught' || sim.status === 'missed') {
+        settleTimer += dt;
+        if (ui.auto && settleTimer > 1.4) drop();
+      }
+
+      robot.position.copy(toThree(sim.x, sim.y, 0));
+      robot.rotation.y = sim.theta;
+      paper.position.copy(toThree(sim.p.x, sim.p.y, Math.max(sim.p.z, 0.002)));
+      paper.rotation.set(-Math.PI / 2 + sim.tilt.a, sim.theta, sim.tilt.b);
+      shadow.position.copy(toThree(sim.p.x, sim.p.y, 0.003));
+      const sh = Math.max(0.3, 1 - sim.p.z / PAPER.startHeight);
+      shadow.scale.setScalar(sh);
+      (shadow.material as MeshBasicMaterial).opacity = 0.25 * sh;
+
+      // Robot camera pose
+      const c = Math.cos(sim.theta);
+      const s = Math.sin(sim.theta);
+      const camPos = toThree(sim.x + c * ROBOT.camForward, sim.y + s * ROBOT.camForward, ROBOT.camHeight);
+      const look = toThree(
+        sim.x + c * (ROBOT.camForward + Math.cos(ROBOT.camPitch)),
+        sim.y + s * (ROBOT.camForward + Math.cos(ROBOT.camPitch)),
+        ROBOT.camHeight + Math.sin(ROBOT.camPitch),
+      );
+      robotCam.position.copy(camPos);
+      robotCam.lookAt(look);
+
+      // Keep both the robot and the falling paper in frame.
+      const falling = sim.status === 'falling';
+      const focus = falling
+        ? new THREE.Vector3((robot.position.x + paper.position.x) / 2, (0.1 + paper.position.y) / 2, (robot.position.z + paper.position.z) / 2)
+        : new THREE.Vector3(robot.position.x + 0.3, 0.25, robot.position.z);
+      const span = falling ? robot.position.clone().setY(0.1).distanceTo(paper.position) : 0.6;
+      const distance = Math.min(4, Math.max(1.2, span * 1.35));
+      controls.target.lerp(focus, 0.06);
+      if (!dragging) view.position.lerp(controls.target.clone().addScaledVector(viewDir, distance), 0.08);
+      controls.update();
+      world.render(scene, view);
+      eye.render(scene, robotCam);
+      drawOverlay();
+
+      out('status').textContent = labels[sim.status];
+      const f = sim.frame;
+      out('error').textContent = f && f.estimate && sim.status === 'falling' ? `${Math.round(f.error * 160)} px` : '—';
+      const w = sim.wheels();
+      out('wheels').textContent = sim.status === 'idle' ? '—' : `${w.left.toFixed(2)} / ${w.right.toFixed(2)}`;
+
+      requestAnimationFrame(frame);
+    };
+    const start = () => {
+      if (running || !visible || document.hidden) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    };
+    const stop = () => (running = false);
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible ? start() : stop();
+    }).observe(root);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    start();
+    if (!reduced) drop();
+  }
+</script>

@@ -2,6 +2,7 @@
 import Icon from '../components/Icon.astro';
 import Prose from '../components/Prose.astro';
 import PubItem from '../components/PubItem.astro';
+import RecobotSim from '../components/RecobotSim.astro';
 import Base from '../layouts/Base.astro';
 import { getCategories, getPublications, getShowcase, renderShowcase } from '../lib/content';
 import { formatRange, localePath, t, type Locale } from '../lib/i18n';
@@ -75,6 +76,8 @@ const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
     </header>
 
     {item.cover && <img src={item.cover} alt={item.coverAlt ?? item.title} class="mb-10 w-full rounded-xl border border-line" />}
+
+    {item.demo === 'recobot' && <RecobotSim locale={locale} />}
 
     <Prose locale={locale} lang={contentLang}>
       <Content />

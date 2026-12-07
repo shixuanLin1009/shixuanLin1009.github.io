@@ -173,6 +173,7 @@ export const showcaseSchema = z.object({
   order: z.number().default(0),
   draft: z.boolean().default(false),
   certificate: certificate.optional(),
+  demo: z.enum(['recobot']).optional(),
   resume: z
     .object({
       include: z.boolean().default(false),
