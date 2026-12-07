@@ -237,6 +237,7 @@ collections:
         fields:
           - { name: image, label: 證明圖片 Image, widget: image, i18n: duplicate }
           - { name: file, label: 證明 PDF File, widget: file, i18n: duplicate, required: false }
+      - { name: demo, label: 互動模擬 Interactive demo, widget: select, options: [recobot], i18n: duplicate, required: false, hint: 在詳細頁顯示瀏覽器內的互動模擬 }
       - name: resume
         label: 履歷 Resume
         widget: object
