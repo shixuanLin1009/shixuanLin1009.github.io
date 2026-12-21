@@ -3,7 +3,7 @@ import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import { getResumeData } from '../lib/content';
 import { t, type Locale } from '../lib/i18n';
-import { blockMd, inlineMd, protectedHref } from '../lib/markdown';
+import { blockMd, inlineMd } from '../lib/markdown';
 
 interface Props {
   locale: Locale;
@@ -23,8 +23,8 @@ const resume = await getResumeData(locale, Astro.site);
           {
             resume.contact.map((c) => (
               <li>
-                <a {...protectedHref(c.url)} class="inline-block py-1.5 transition hover:text-accent">
-                  {c.url.startsWith('mailto:') ? c.label.replace('@', ' [at] ') : c.label}
+                <a href={c.url} class="inline-block py-1.5 transition hover:text-accent">
+                  {c.label}
                 </a>
               </li>
             ))

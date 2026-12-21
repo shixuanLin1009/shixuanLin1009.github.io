@@ -16,7 +16,7 @@ import {
   readingMinutes,
 } from '../lib/content';
 import { formatDay, formatMonth, isoDay, localePath, t, type Locale } from '../lib/i18n';
-import { blockMd, inlineMd, protectedHref } from '../lib/markdown';
+import { blockMd, inlineMd } from '../lib/markdown';
 
 interface Props {
   locale: Locale;
@@ -70,13 +70,15 @@ const nextIndex = () => String(++n).padStart(2, '0');
           {
             heroSocials.map((s) => (
               <a
-                {...protectedHref(s.url)}
+                href={s.url}
                 class="btn"
                 aria-label={s.label}
+                title={s.url.startsWith('mailto:') ? s.url.slice(7) : s.label}
                 {...(s.url.startsWith('http') ? { target: '_blank', rel: 'noopener me' } : {})}
               >
                 <Icon name={s.platform} size={15} />
-                <span class="hidden sm:inline">{s.label}</span>
+                {/* Email buttons show the address itself, so it can be read and copied. */}
+                {s.url.startsWith('mailto:') ? <span>{s.url.slice(7)}</span> : <span class="hidden sm:inline">{s.label}</span>}
               </a>
             ))
           }
