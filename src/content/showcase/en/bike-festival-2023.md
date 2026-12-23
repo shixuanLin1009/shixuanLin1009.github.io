@@ -9,6 +9,7 @@ org: 16th NCKU Bike Festival
 location: Tainan, Taiwan
 tags: [Public Speaking, Outreach]
 links: []
+draft: true
 order: 5
 certificate:
   image: /uploads/showcase/certificates/bike-festival-2023.webp

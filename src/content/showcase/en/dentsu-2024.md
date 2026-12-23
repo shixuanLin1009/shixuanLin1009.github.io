@@ -8,6 +8,7 @@ org: dentsu Taiwan
 location: Taiwan
 tags: [Proposal Competition, Sustainability, Marketing]
 links: []
+draft: true
 order: 5
 certificate:
   image: /uploads/showcase/certificates/dentsu-2024.webp
