@@ -1,0 +1,136 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+
+const labels = {
+  ready: t(locale, 'demo.status.idle'),
+  falling: t(locale, 'demo.status.falling'),
+  caught: t(locale, 'demo.status.caught'),
+  missed: t(locale, 'demo.status.missed'),
+  yolo: 'YOLO',
+  kalman: t(locale, 'demo.mode.kalman'),
+  none: t(locale, 'demo.mode.none'),
+  frames: t(locale, 'demo.frames'),
+  pause: t(locale, 'demo.pause'),
+  resume: t(locale, 'demo.resume'),
+};
+const tools = [
+  ['pause', 'pause', 'demo.pause'],
+  ['reset', 'reset', 'demo.reset'],
+  ['camera', 'camera', 'demo.switchCamera'],
+  ['zoomIn', 'plus', 'demo.zoomIn'],
+  ['zoomOut', 'minus', 'demo.zoomOut'],
+  ['fullscreen', 'fullscreen', 'demo.fullscreen'],
+] as const;
+const controllers = ['policy', 'pid', 'manual'] as const;
+const sliders = [
+  { key: 'wind', max: 1, step: 0.1, value: 0.3 },
+  { key: 'miss', max: 0.5, step: 0.05, value: 0.2 },
+  { key: 'latency', max: 5, step: 1, value: 2 },
+] as const;
+---
+
+<section id="demo" class="jetbot-demo card not-prose mb-10 scroll-mt-20 overflow-hidden" data-labels={JSON.stringify(labels)}>
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line px-5 py-3">
+    <h2 class="font-semibold">{t(locale, 'demo.title')}</h2>
+    <p class="tabular-nums text-sm text-muted">
+      <span data-out="status" aria-live="polite">{t(locale, 'demo.loading')}</span> · {t(locale, 'demo.score')} <span data-out="score">0 / 0</span>
+    </p>
+  </div>
+
+  <div data-stage class="relative aspect-[4/5] bg-[#c3c9cf] sm:aspect-[16/10]">
+    <canvas data-view="world" tabindex="0" aria-label={t(locale, 'demo.canvas')} class="absolute inset-0 h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"></canvas>
+
+    <figure class="pointer-events-none absolute top-3 left-3 w-28 sm:w-44">
+      <canvas data-view="overlay" width="320" height="320" class="block aspect-square w-full border border-white/80"></canvas>
+      <figcaption class="bg-black/60 px-1.5 py-0.5 text-xs text-white">{t(locale, 'demo.camera')}</figcaption>
+    </figure>
+
+    <div class="absolute top-3 right-3 flex flex-col gap-2">
+      {
+        tools.map(([action, icon, key]) => (
+          <button type="button" data-action={action} title={t(locale, key)} aria-label={t(locale, key)} class="group grid h-9 w-9 place-items-center rounded-lg bg-black/55 text-white hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white">
+            {action === 'pause' ? (
+              <>
+                <span class="group-data-paused:hidden"><Icon name="pause" size={17} /></span>
+                <span class="hidden group-data-paused:inline"><Icon name="play" size={17} /></span>
+              </>
+            ) : (
+              <Icon name={icon} size={17} />
+            )}
+          </button>
+        ))
+      }
+    </div>
+
+    <div data-stick class="absolute bottom-4 left-4 grid h-28 w-28 cursor-grab touch-none place-items-center rounded-full border border-white/70 bg-black/30 select-none" title={t(locale, 'demo.stick')}>
+      <div data-knob class="h-11 w-11 rounded-full bg-white/90 shadow"></div>
+    </div>
+    <button type="button" class="btn-primary absolute right-4 bottom-4" data-action="drop"><Icon name="file" size={15} />{t(locale, 'demo.drop')}</button>
+    <p data-out="fallback" class="absolute inset-0 hidden place-items-center bg-surface p-6 text-center text-sm text-muted">{t(locale, 'demo.webgl')}</p>
+  </div>
+
+  <div class="space-y-4 border-t border-line p-4 sm:px-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <fieldset class="flex overflow-hidden rounded-lg border border-line text-sm">
+        <legend class="sr-only">{t(locale, 'demo.controller')}</legend>
+        {
+          controllers.map((c) => (
+            <label class="cursor-pointer px-3 py-1.5 has-checked:bg-accent has-checked:text-bg has-focus-visible:ring-2 has-focus-visible:ring-accent">
+              <input type="radio" name="jetbot-controller" value={c} checked={c === 'policy'} class="sr-only" />
+              {t(locale, `demo.controller.${c}`)}
+            </label>
+          ))
+        }
+      </fieldset>
+    </div>
+
+    <p class="text-sm text-muted">{t(locale, 'demo.help')}</p>
+
+    <details class="text-sm">
+      <summary class="cursor-pointer text-muted">{t(locale, 'demo.conditions')}</summary>
+      <div class="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-3">
+        {
+          sliders.map((s) => (
+            <label class="block">
+              <span class="flex justify-between">
+                <span>{t(locale, `demo.${s.key}`)}</span>
+                <span class="tabular-nums text-muted" data-show={s.key} />
+              </span>
+              <input type="range" min="0" max={s.max} step={s.step} value={s.value} data-slider={s.key} class="w-full accent-[var(--accent)]" />
+            </label>
+          ))
+        }
+        <label class="flex items-center gap-2"><input type="checkbox" data-check="kalman" checked class="accent-[var(--accent)]" />{t(locale, 'demo.kalman')}</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-check="auto" checked class="accent-[var(--accent)]" />{t(locale, 'demo.auto')}</label>
+        <label class="flex items-center gap-2"><input type="checkbox" data-check="slow" class="accent-[var(--accent)]" />{t(locale, 'demo.slow')}</label>
+      </div>
+    </details>
+  </div>
+
+  <p class="border-t border-line px-5 py-3 text-xs leading-relaxed text-muted">{t(locale, 'demo.note')}</p>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('.jetbot-demo')) {
+    // three.js and the physics engine are loaded only when the demo is about to be seen.
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        import('./jetbot/demo')
+          .then((m) => m.start(root))
+          .catch((error) => {
+            console.error(error);
+            root.querySelector('[data-out="fallback"]')?.classList.replace('hidden', 'grid');
+          });
+      },
+      { rootMargin: '200px' },
+    ).observe(root);
+  }
+</script>

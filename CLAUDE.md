@@ -64,6 +64,7 @@ Schema 在 `src/schemas.ts`，collection 定義在 `src/content.config.ts`。資
 - 分享預覽圖（`og:image`）在建置時由 `src/pages/og/[...slug].png.ts` 產生。新增頁面時要在那裡加一張，否則預覽圖會是 404。Noto Sans TC 只在建置時用，訪客不會下載。
 - 線上預約：在 `services.yaml` 的 `en:` 填 `bookingUrl`，合作服務頁才會出現預約按鈕。
 - 中文使用系統字型，**不要加入中文網頁字型**（每頁會多 1–2MB，Lighthouse 效能會掉到 50 分以下）。
+- JetBot 互動展示在 `src/components/JetbotDemo.astro` 和 `src/components/jetbot/`（Rapier 物理引擎＋three.js，捲到附近才載入）。3D 素材在 `public/models/jetbot/`，來源與授權寫在 `CREDITS.txt`；YCB 是 CC BY 4.0，頁面上的來源標註不能拿掉。學習策略的權重是 `policy.json`，用 `npx tsx scripts/jetbot/train.ts <分鐘>` 訓練、`eval` 評估。改了 `sim.ts` 或 `pipeline.ts` 的物理或觀測後要重新評估，並更新 `demo.note` 和 `recobot.md` 裡的接住率。
 - Astro 7 的編譯器比較嚴格，例如 `<div>` 放在 `<p>` 裡會直接 build 失敗。
 - commit 訊息用英文、簡短描述改了什麼。不要 commit `dist/`、`.env*`、`resume/private/`、`resume/fonts/`。
 - 完整使用說明在 `docs/README.md`（中文，給網站擁有者看）。根目錄的 `README.md` 是給外部訪客的英文介紹。

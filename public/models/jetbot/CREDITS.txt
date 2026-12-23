@@ -1,0 +1,16 @@
+Third-party assets used by the JetBot demo
+
+props.glb
+  Yale-CMU-Berkeley (YCB) Object and Model Set, Google scanner meshes.
+  B. Calli et al., "Benchmarking in Manipulation Research: Using the Yale-CMU-Berkeley
+  Object and Model Set", IEEE Robotics & Automation Magazine, 2015. http://www.ycbbenchmarks.com/
+  Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changes: meshes simplified and re-centred, textures resized to 512 px and converted to WebP.
+  Brand names and packaging belong to their owners.
+
+warehouse.glb, floor.webp, wall.webp
+  AWS RoboMaker Small Warehouse World, Copyright Amazon.com, Inc. or its affiliates.
+  https://github.com/aws-robotics/aws-robomaker-small-warehouse-world
+  Licence: MIT-0. Changes: combined, compressed, textures converted to WebP.
+
+The robot is modelled in code after the author's own RECOBOT and its basket drawing.
