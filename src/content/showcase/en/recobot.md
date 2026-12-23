@@ -59,7 +59,7 @@ The detector favors precision over recall, so the robot rarely chases false posi
 - **Narrow view:** the 320×320 input keeps the frame rate high but throws away information.
 - **Hand-tuned:** camera placement, motor gains and PID parameters all have to be tuned by hand.
 
-**Try it above.** The interactive demo at the top of this page puts the JetBot in a physics simulation in your browser. Drive it yourself, or compare two controllers: PID, as on the real robot, and a small neural network I trained in the simulator afterwards. In 1,000 simulated drops with the default settings, the network catches about 89% and PID 58%. Without the Kalman filter, that falls to 63% and 47%.
+**Try it above.** The interactive demo at the top of this page puts a 3D model of this robot in a warehouse, with physics running in your browser. Drive it yourself, or compare two controllers: PID, as on the real robot, and a small neural network I trained in the simulator afterwards. In 1,000 simulated drops with the default settings, the network catches about 89% and PID 59%. Without the Kalman filter, that falls to 64% and 47%.
 
 ## What I learned
 

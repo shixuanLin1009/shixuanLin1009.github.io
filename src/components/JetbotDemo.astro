@@ -19,6 +19,14 @@ const labels = {
   pause: t(locale, 'demo.pause'),
   resume: t(locale, 'demo.resume'),
 };
+const tools = [
+  ['pause', 'pause', 'demo.pause'],
+  ['reset', 'reset', 'demo.reset'],
+  ['camera', 'camera', 'demo.switchCamera'],
+  ['zoomIn', 'plus', 'demo.zoomIn'],
+  ['zoomOut', 'minus', 'demo.zoomOut'],
+  ['fullscreen', 'fullscreen', 'demo.fullscreen'],
+] as const;
 const controllers = ['policy', 'pid', 'manual'] as const;
 const sliders = [
   { key: 'wind', max: 1, step: 0.1, value: 0.3 },
@@ -38,26 +46,38 @@ const sliders = [
   <div data-stage class="relative aspect-[4/5] bg-[#c3c9cf] sm:aspect-[16/10]">
     <canvas data-view="world" tabindex="0" aria-label={t(locale, 'demo.canvas')} class="absolute inset-0 h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"></canvas>
 
-    <figure class="pointer-events-none absolute top-3 right-3 w-28 sm:w-44">
+    <figure class="pointer-events-none absolute top-3 left-3 w-28 sm:w-44">
       <canvas data-view="overlay" width="320" height="320" class="block aspect-square w-full border border-white/80"></canvas>
       <figcaption class="bg-black/60 px-1.5 py-0.5 text-xs text-white">{t(locale, 'demo.camera')}</figcaption>
     </figure>
 
-    <div data-stick class="absolute bottom-4 left-4 grid h-24 w-24 cursor-grab touch-none place-items-center rounded-full border border-white/70 bg-black/25 select-none" title={t(locale, 'demo.stick')}>
-      <div data-knob class="h-10 w-10 rounded-full bg-white/90 shadow"></div>
+    <div class="absolute top-3 right-3 flex flex-col gap-2">
+      {
+        tools.map(([action, icon, key]) => (
+          <button type="button" data-action={action} title={t(locale, key)} aria-label={t(locale, key)} class="group grid h-9 w-9 place-items-center rounded-lg bg-black/55 text-white hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white">
+            {action === 'pause' ? (
+              <>
+                <span class="group-data-paused:hidden"><Icon name="pause" size={17} /></span>
+                <span class="hidden group-data-paused:inline"><Icon name="play" size={17} /></span>
+              </>
+            ) : (
+              <Icon name={icon} size={17} />
+            )}
+          </button>
+        ))
+      }
     </div>
 
-    <button type="button" data-action="fullscreen" class="absolute right-3 bottom-3 rounded-md bg-black/55 px-2.5 py-1.5 text-xs text-white hover:bg-black/75">{t(locale, 'demo.fullscreen')}</button>
+    <div data-stick class="absolute bottom-4 left-4 grid h-28 w-28 cursor-grab touch-none place-items-center rounded-full border border-white/70 bg-black/30 select-none" title={t(locale, 'demo.stick')}>
+      <div data-knob class="h-11 w-11 rounded-full bg-white/90 shadow"></div>
+    </div>
+    <button type="button" class="btn-primary absolute right-4 bottom-4" data-action="drop"><Icon name="file" size={15} />{t(locale, 'demo.drop')}</button>
     <p data-out="fallback" class="absolute inset-0 hidden place-items-center bg-surface p-6 text-center text-sm text-muted">{t(locale, 'demo.webgl')}</p>
   </div>
 
   <div class="space-y-4 border-t border-line p-4 sm:px-5">
     <div class="flex flex-wrap items-center gap-2">
-      <button type="button" class="btn-primary" data-action="drop"><Icon name="play" size={13} />{t(locale, 'demo.drop')}</button>
-      <button type="button" class="btn" data-action="pause">{labels.pause}</button>
-      <button type="button" class="btn" data-action="camera">{t(locale, 'demo.switchCamera')}</button>
-      <button type="button" class="btn" data-action="reset">{t(locale, 'demo.reset')}</button>
-      <fieldset class="flex overflow-hidden rounded-lg border border-line text-sm sm:ml-auto">
+      <fieldset class="flex overflow-hidden rounded-lg border border-line text-sm">
         <legend class="sr-only">{t(locale, 'demo.controller')}</legend>
         {
           controllers.map((c) => (

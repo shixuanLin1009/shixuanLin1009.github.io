@@ -4,22 +4,18 @@
  */
 import RAPIER, { type RigidBody, type RevoluteImpulseJoint, type World } from '@dimforge/rapier3d-compat';
 import { clamp, DEFAULTS, PAPER, Perception, PidController, PolicyController, project, ROBOT, type Command, type Frame, type Params } from './pipeline';
+import SHAPES from './props.json';
 
 export const ARENA = 2.6; // half-size of the open floor
 const H = 1 / 240;
 
-export type PropKind = 'can' | 'box' | 'ball';
-export type Prop = { kind: PropKind; body: RigidBody; size: number[]; home: { x: number; y: number; z: number } };
+/** Collision shapes: convex hull points of the scanned models. Cans have 16 flat sides, so they come to rest. */
+export type PropKind = keyof typeof SHAPES;
+type Quat = { x: number; y: number; z: number; w: number };
+export type Prop = { kind: PropKind; body: RigidBody; home: V3; turn: Quat };
 export type Status = 'ready' | 'falling' | 'caught' | 'missed';
 
-const PROPS: { kind: PropKind; at: [number, number]; size: number[]; mass: number }[] = [
-  { kind: 'can', at: [0.55, 1.15], size: [0.033, 0.12], mass: 0.05 },
-  { kind: 'can', at: [0.68, 1.25], size: [0.033, 0.12], mass: 0.05 },
-  { kind: 'can', at: [1.9, -1.2], size: [0.033, 0.12], mass: 0.05 },
-  { kind: 'box', at: [1.7, 1.45], size: [0.2, 0.14, 0.16], mass: 0.12 },
-  { kind: 'box', at: [-0.5, -1.35], size: [0.16, 0.12, 0.12], mass: 0.08 },
-  { kind: 'ball', at: [0.4, -1.1], size: [0.07], mass: 0.08 },
-];
+const PROP_COUNT = 40;
 
 export const initPhysics = () => RAPIER.init();
 
@@ -33,7 +29,7 @@ export function mulberry32(seed: number) {
 }
 
 type V3 = { x: number; y: number; z: number };
-const rotate = (q: { x: number; y: number; z: number; w: number }, v: V3): V3 => {
+const rotate = (q: Quat, v: V3): V3 => {
   const tx = 2 * (q.y * v.z - q.z * v.y);
   const ty = 2 * (q.z * v.x - q.x * v.z);
   const tz = 2 * (q.x * v.y - q.y * v.x);
@@ -61,6 +57,7 @@ export class JetbotSim {
   private policy: PolicyController;
   private accum = 0;
   private toppled = 0;
+  private rested = 0;
   private control = 0;
   private gust = [0, 0, 0, 0, 0, 0];
   private grab: { body: RigidBody; target: V3; anchor: V3 } | null = null;
@@ -115,14 +112,35 @@ export class JetbotSim {
     this.wheels = { left: left.body, right: right.body };
     this.joints = { left: left.joint, right: right.joint };
 
-    for (const p of withProps ? PROPS : []) {
-      const height = p.kind === 'ball' ? p.size[0] : p.size[1] / 2;
-      const home = { x: p.at[0], y: height + 0.002, z: p.at[1] };
-      const body = world.createRigidBody(RigidBodyDesc.dynamic().setTranslation(home.x, home.y, home.z).setLinearDamping(0.3).setAngularDamping(0.8));
-      const shape =
-        p.kind === 'can' ? ColliderDesc.cylinder(p.size[1] / 2, p.size[0]) : p.kind === 'ball' ? ColliderDesc.ball(p.size[0]) : ColliderDesc.cuboid(p.size[0] / 2, p.size[1] / 2, p.size[2] / 2);
-      world.createCollider(shape.setMass(p.mass).setFriction(0.5).setRestitution(p.kind === 'ball' ? 0.6 : 0.1), body);
-      this.props.push({ kind: p.kind, body, size: p.size, home });
+    if (withProps) this.scatter();
+  }
+
+  /** Litter the floor, sparse near the robot and denser towards the shelves. */
+  private scatter() {
+    const { ColliderDesc, RigidBodyDesc } = RAPIER;
+    const r = mulberry32(11);
+    const kinds = Object.keys(SHAPES) as PropKind[];
+    const lim = ARENA - 0.25;
+    for (let tries = 0; this.props.length < PROP_COUNT && tries < 2000; tries++) {
+      const x = (r() * 2 - 1) * lim;
+      const z = (r() * 2 - 1) * lim;
+      const d = Math.hypot(x, z);
+      if (d < 1.15 || r() > (d - 0.9) / 1.4 || this.props.some((p) => Math.hypot(p.home.x - x, p.home.z - z) < 0.24)) continue;
+      const kind = kinds[this.props.length % kinds.length];
+      const points = SHAPES[kind];
+      const yaw = r() * Math.PI * 2;
+      const lying = r() < 0.4 ? Math.SQRT1_2 : 0; // some have fallen over
+      const c = Math.cos(yaw / 2);
+      const s = Math.sin(yaw / 2);
+      const up = lying ? Math.SQRT1_2 : 1;
+      const turn = { x: lying * c, y: up * s, z: -lying * s, w: up * c };
+      let low = 0;
+      for (let i = 0; i < points.length; i += 3) low = Math.max(low, -rotate(turn, { x: points[i], y: points[i + 1], z: points[i + 2] }).y);
+      const home = { x, y: low + 0.002, z };
+      const body = this.world.createRigidBody(RigidBodyDesc.dynamic().setTranslation(x, home.y, z).setRotation(turn).setLinearDamping(0.4).setAngularDamping(1));
+      const collider = ColliderDesc.convexHull(new Float32Array(points))!;
+      this.world.createCollider(collider.setMass(0.05).setFriction(0.5).setRestitution(0.1), body); // empty packaging
+      this.props.push({ kind, body, home, turn });
     }
   }
 
@@ -138,7 +156,10 @@ export class JetbotSim {
     this.clearPapers();
     this.release();
     this.placeRobot(0, 0, 0);
-    for (const p of this.props) this.place(p.body, p.home, 0);
+    for (const p of this.props) {
+      this.place(p.body, p.home, 0);
+      p.body.setRotation(p.turn, true);
+    }
     this.command = { v: 0, w: 0 };
     this.frame = null;
     this.setStatus('ready');
@@ -296,7 +317,13 @@ export class JetbotSim {
       const inside = Math.abs(df) < ROBOT.basketSize / 2 && Math.abs(p.l) < ROBOT.basketSize / 2;
       this.missDistance = Math.hypot(df, p.l);
       if (inside) this.setStatus('caught');
-      else if (p.up < 0.03 || this.since > 8) this.setStatus('missed');
+      else if (p.up < 0.03) this.setStatus('missed');
+    }
+    // It can also come to rest on a box, or on the robot itself.
+    if (this.status === 'falling') {
+      const v = paper.linvel();
+      this.rested = Math.hypot(v.x, v.y, v.z) < 0.05 ? this.rested + H : 0;
+      if (this.rested > 0.4 || this.since > 8) this.setStatus('missed');
     }
   }
 

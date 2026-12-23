@@ -20,7 +20,7 @@ export async function start(root: HTMLElement) {
   const stage = $('[data-stage]');
 
   const sim = new JetbotSim(weights, { ...DEFAULTS }, (Date.now() & 0xffff) + 1);
-  const ui = { auto: true, slow: false, paused: matchMedia('(prefers-reduced-motion: reduce)').matches, view: 0 };
+  const ui = { auto: true, slow: false, paused: matchMedia('(prefers-reduced-motion: reduce)').matches, view: 0, zoom: 1 };
   let caught = 0;
   let attempts = 0;
 
@@ -31,11 +31,11 @@ export async function start(root: HTMLElement) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setScissorTest(true);
-  const { scene, robot, left, right, propMeshes } = buildScene(renderer, sim.props);
+  const { scene, robot, left, right, rotor, propMeshes } = await buildScene(renderer, sim.props);
   const papers = new Map<Body, THREE.Mesh>();
 
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 40);
-  camera.position.set(-1.1, 1.2, 1.7);
+  const camera = new THREE.PerspectiveCamera(46, 1, 0.01, 40);
+  camera.position.set(-0.7, 0.6, 0.9);
   const eye = new THREE.PerspectiveCamera((FOV * 180) / Math.PI, 1, 0.01, 30);
 
   // ---------- dragging objects (registered before OrbitControls, so it can be switched off in time) ----------
@@ -84,7 +84,7 @@ export async function start(root: HTMLElement) {
   canvas.style.touchAction = 'pan-y';
   controls.enableZoom = controls.enablePan = false; // the distance follows the action
   controls.maxPolarAngle = Math.PI / 2 - 0.06;
-  controls.target.set(0.5, 0.35, 0);
+  controls.target.set(0.2, 0.12, 0);
   const viewDir = new THREE.Vector3(-1, 0.5, 1.1).normalize();
   let orbiting = false;
   controls.addEventListener('start', () => (orbiting = true));
@@ -123,8 +123,21 @@ export async function start(root: HTMLElement) {
   const pauseButton = $('[data-action="pause"]');
   const setPaused = (paused: boolean) => {
     ui.paused = paused;
-    pauseButton.textContent = paused ? labels.resume : labels.pause;
+    pauseButton.toggleAttribute('data-paused', paused);
+    pauseButton.title = paused ? labels.resume : labels.pause;
+    pauseButton.setAttribute('aria-label', pauseButton.title);
   };
+  const zoomBy = (k: number) => (ui.zoom = clamp(ui.zoom * k, 0.55, 2));
+  // The wheel zooms once the view has been clicked; before that it scrolls the page.
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (document.activeElement !== canvas && !document.fullscreenElement) return;
+      e.preventDefault();
+      zoomBy(Math.exp(clamp(e.deltaY, -100, 100) * 0.0015));
+    },
+    { passive: false },
+  );
   const actions: Record<string, () => void> = {
     drop: () => {
       setPaused(false);
@@ -140,6 +153,8 @@ export async function start(root: HTMLElement) {
       ui.view = (ui.view + 1) % VIEWS.length;
       controls.enabled = VIEWS[ui.view] === 'orbit';
     },
+    zoomIn: () => zoomBy(0.8),
+    zoomOut: () => zoomBy(1.25),
     fullscreen: () => void (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()),
   };
   for (const b of root.querySelectorAll<HTMLElement>('[data-action]')) b.addEventListener('click', () => actions[b.dataset.action!]());
@@ -209,7 +224,7 @@ export async function start(root: HTMLElement) {
   // Only while the 3D view has focus, so the arrow keys still scroll the page elsewhere.
   canvas.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const action = { Space: 'drop', KeyC: 'camera', KeyR: 'reset', KeyP: 'pause' }[e.code];
+    const action = { Space: 'drop', KeyC: 'camera', KeyR: 'reset', KeyP: 'pause', Equal: 'zoomIn', Minus: 'zoomOut' }[e.code];
     if (!KEYS[e.code] && !action) return;
     e.preventDefault();
     if (action) {
@@ -280,6 +295,7 @@ export async function start(root: HTMLElement) {
       papers.delete(body);
     }
 
+    if (!ui.paused) rotor.rotation.y -= dt * 40;
     robot.updateMatrixWorld();
     const at = (o: THREE.PerspectiveCamera) => {
       o.position.set(ROBOT.camForward, ROBOT.camHeight, 0).applyMatrix4(robot.matrixWorld);
@@ -294,15 +310,15 @@ export async function start(root: HTMLElement) {
     else if (view === 'chase') {
       const h = sim.heading;
       const f = { x: Math.cos(h), z: -Math.sin(h) };
-      camera.position.lerp(goal.set(robot.position.x - f.x * 0.75, 0.55, robot.position.z - f.z * 0.75), ease);
+      camera.position.lerp(goal.set(robot.position.x - f.x * 0.6 * ui.zoom, 0.12 + 0.36 * ui.zoom, robot.position.z - f.z * 0.6 * ui.zoom), ease);
       controls.target.lerp(goal.set(robot.position.x + f.x * 0.6, paper ? 0.25 + paper.position.y * 0.3 : 0.15, robot.position.z + f.z * 0.6), ease);
       camera.lookAt(controls.target);
     } else {
       // Keep the robot and the falling sheet in frame.
-      if (paper) focus.copy(robot.position).add(paper.position).multiplyScalar(0.5).setY(0.05 + paper.position.y * 0.5);
-      else focus.set(robot.position.x + 0.25, 0.2, robot.position.z);
+      if (paper) focus.copy(robot.position).add(paper.position).multiplyScalar(0.5).setY(0.04 + paper.position.y * 0.43);
+      else focus.set(robot.position.x + Math.cos(sim.heading) * 0.1, 0.09, robot.position.z - Math.sin(sim.heading) * 0.1);
       const span = paper ? robot.position.distanceTo(paper.position) : 0;
-      const distance = clamp(span * 1.45, 1.5, 3.5) / Math.min(1, camera.aspect * 0.85);
+      const distance = (clamp(span * 1.1, 0.85, 2.6) / Math.min(1, camera.aspect * 0.9)) * ui.zoom;
       controls.target.lerp(focus, ease * 0.7);
       if (!orbiting && !holding) camera.position.lerp(goal.copy(controls.target).addScaledVector(viewDir, distance), ease);
       if (controls.enabled) controls.update();

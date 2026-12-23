@@ -3,7 +3,7 @@
  * same simulator the page uses. Needs only a CPU:
  *
  *   npx tsx scripts/jetbot/train.ts [minutes]     train, then write policy.json
- *   npx tsx scripts/jetbot/train.ts eval [drops] [condition]   compare the controllers
+ *   npx tsx scripts/jetbot/train.ts eval [drops] [condition] [first drop]   compare the controllers
  */
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -127,11 +127,12 @@ else {
   if (mode === 'eval') {
     const weights = JSON.parse(readFileSync(OUT, 'utf8'));
     const N = Number(process.argv[3] ?? 500);
-    const only = process.argv[4]; // run one condition, so several can run in parallel
+    const only = process.argv[4]; // one condition and a first drop, so parts can run in parallel
+    const from = 9_000_000 + Number(process.argv[5] ?? 0);
     const conditions: Record<string, Partial<Params>> = { default: {}, 'no-kalman': { kalman: false }, 'miss-50': { missRate: 0.5 }, 'latency-5': { latency: 5 }, 'no-wind': { wind: 0 }, 'strong-wind': { wind: 1 } };
     for (const [name, p] of Object.entries(conditions)) {
       if (only && only !== name) continue;
-      console.log(name.padEnd(12), 'PID', evaluate(weights, { ...p, controller: 'pid' }, N).toFixed(1), 'policy', evaluate(weights, { ...p, controller: 'policy' }, N).toFixed(1));
+      console.log(name.padEnd(12), 'PID', evaluate(weights, { ...p, controller: 'pid' }, N, from).toFixed(1), 'policy', evaluate(weights, { ...p, controller: 'policy' }, N, from).toFixed(1));
     }
   } else await train(Number(mode ?? 10));
 }
