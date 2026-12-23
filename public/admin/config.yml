@@ -109,6 +109,7 @@ collections:
         fields:
           - { name: title, label: 標題 Title, widget: string, i18n: true, required: [en] }
           - { name: intro, label: 介紹 Intro, widget: text, i18n: true, required: [en] }
+          - { name: bookingUrl, label: 線上預約網址 Booking link, widget: string, i18n: duplicate, required: false, hint: '例如 https://cal.com/你的帳號/30min；填了才會出現預約按鈕' }
           - name: services
             label: 服務項目 Services
             widget: list

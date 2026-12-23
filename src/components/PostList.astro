@@ -18,11 +18,11 @@ const { posts, locale } = Astro.props;
       {posts.map((post) => (
         <li class="post-row py-6" data-category={post.data.category}>
           <article class="grid gap-2 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
-            <div class="font-mono text-xs text-muted sm:pt-1">
+            <div class="tabular-nums text-xs text-muted sm:pt-1">
               <time datetime={isoDay(post.data.date)}>{formatDay(post.data.date, locale)}</time>
             </div>
             <div>
-              <div class="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <div class="mb-1.5 flex flex-wrap items-center gap-2 tabular-nums text-xs">
                 <span class="text-accent">{categoryLabel(post.data.category, locale)}</span>
                 <span class="text-muted">·</span>
                 <span class="text-muted">{t(locale, 'blog.minRead', { n: readingMinutes(post.body) })}</span>

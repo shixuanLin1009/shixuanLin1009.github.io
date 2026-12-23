@@ -76,6 +76,8 @@ const titled = { title: z.string(), text: z.string() };
 export const servicesSchema = z.object({
   title: z.string(),
   intro: z.string(),
+  /** Cal.com (or similar) page. The booking buttons stay hidden until this is set. */
+  bookingUrl: z.url().optional(),
   services: z.array(z.object({ ...titled, icon: z.string().optional(), points: strings })).default([]),
   case: z.object({
     title: z.string(),

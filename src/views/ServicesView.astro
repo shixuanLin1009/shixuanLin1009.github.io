@@ -18,11 +18,11 @@ const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(t(locale, '
 <Base locale={locale} title={page.title} description={page.intro}>
   <section class="grid-bg border-b border-line">
     <div class="container-page py-14 sm:py-20">
-      <p class="eyebrow mb-3">~/services</p>
       <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
       <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{page.intro}</p>
       <div class="mt-7 flex flex-wrap items-center gap-2">
-        <a href={mailto} class="btn-primary"><Icon name="mail" size={15} />{t(locale, 'services.contact')}</a>
+        {page.bookingUrl && <a href={page.bookingUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="calendar" size={15} />{t(locale, 'services.book')}</a>}
+        <a href={mailto} class={page.bookingUrl ? 'btn' : 'btn-primary'}><Icon name="mail" size={15} />{t(locale, 'services.contact')}</a>
         <a href="#case" class="btn">{t(locale, 'services.seeCase')}</a>
       </div>
     </div>
@@ -105,7 +105,7 @@ const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(t(locale, '
         {
           page.process.map((step, i) => (
             <li class="border-t-2 border-accent pt-4">
-              <p class="font-mono text-xs text-muted">{i + 1}</p>
+              <p class="tabular-nums text-xs text-muted">{i + 1}</p>
               <h3 class="mt-1 font-semibold">{step.title}</h3>
               <p class="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
             </li>
@@ -119,7 +119,10 @@ const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(t(locale, '
         <h2 class="text-xl font-semibold tracking-tight">{t(locale, 'services.ctaTitle')}</h2>
         <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{t(locale, 'services.ctaText')}</p>
       </div>
-      <a href={mailto} class="btn-primary shrink-0 self-start sm:self-auto"><Icon name="mail" size={15} />{profile.email}</a>
+      <div class="flex shrink-0 flex-wrap gap-2">
+        {page.bookingUrl && <a href={page.bookingUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="calendar" size={15} />{t(locale, 'services.book')}</a>}
+        <a href={mailto} class={page.bookingUrl ? 'btn' : 'btn-primary'}><Icon name="mail" size={15} />{profile.email}</a>
+      </div>
     </section>
   </div>
 </Base>

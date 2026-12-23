@@ -60,6 +60,9 @@ Schema 在 `src/schemas.ts`，collection 定義在 `src/content.config.ts`。資
 ## 其他注意
 
 - 主色由 `settings.yaml` 的 `palette` 決定，目前是 `petrol`。顏色變數定義在 `src/styles/global.css`。
+- 英文字型是 Schibsted Grotesk。等寬字（`font-mono`）只給程式碼用，日期、標籤、小標題都不要用。
+- 分享預覽圖（`og:image`）在建置時由 `src/pages/og/[...slug].png.ts` 產生。新增頁面時要在那裡加一張，否則預覽圖會是 404。Noto Sans TC 只在建置時用，訪客不會下載。
+- 線上預約：在 `services.yaml` 的 `en:` 填 `bookingUrl`，合作服務頁才會出現預約按鈕。
 - 中文使用系統字型，**不要加入中文網頁字型**（每頁會多 1–2MB，Lighthouse 效能會掉到 50 分以下）。
 - Astro 7 的編譯器比較嚴格，例如 `<div>` 放在 `<p>` 裡會直接 build 失敗。
 - commit 訊息用英文、簡短描述改了什麼。不要 commit `dist/`、`.env*`、`resume/private/`、`resume/fonts/`。

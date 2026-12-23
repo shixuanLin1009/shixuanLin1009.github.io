@@ -25,9 +25,9 @@ const usingZhBody = locale === 'zh-TW' && !!item.translation?.body?.trim();
 const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
 ---
 
-<Base locale={locale} title={item.title} description={item.summary} image={item.cover} type="article">
+<Base locale={locale} title={item.title} description={item.summary} type="article">
   <article class="container-page max-w-3xl py-12 sm:py-16">
-    <a href={`${localePath('/', locale)}#${item.category}`} class="mb-8 inline-flex items-center gap-1 font-mono text-xs text-muted transition hover:text-accent">
+    <a href={`${localePath('/', locale)}#${item.category}`} class="mb-8 inline-flex items-center gap-1 tabular-nums text-xs text-muted transition hover:text-accent">
       <Icon name="chevron-left" size={14} />
       {category?.title ?? t(locale, 'work.back')}
     </a>
@@ -37,13 +37,13 @@ const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
       <p class="mt-4 text-lg leading-relaxed text-muted">{item.summary}</p>
       <dl class="mt-6 grid gap-x-8 gap-y-3 border-y border-line py-4 text-sm sm:grid-cols-3">
         <div>
-          <dt class="font-mono text-[11px] text-muted uppercase">{t(locale, 'work.period')}</dt>
+          <dt class="tabular-nums text-xs text-muted uppercase">{t(locale, 'work.period')}</dt>
           <dd class="mt-0.5">{formatRange(item.date, item.endDate, locale, { current: item.ongoing })}</dd>
         </div>
         {
           item.role && (
             <div>
-              <dt class="font-mono text-[11px] text-muted uppercase">{t(locale, 'work.role')}</dt>
+              <dt class="tabular-nums text-xs text-muted uppercase">{t(locale, 'work.role')}</dt>
               <dd class="mt-0.5">{item.role}</dd>
             </div>
           )
@@ -51,7 +51,7 @@ const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
         {
           item.org && (
             <div>
-              <dt class="font-mono text-[11px] text-muted uppercase">{category?.title}</dt>
+              <dt class="tabular-nums text-xs text-muted uppercase">{category?.title}</dt>
               <dd class="mt-0.5">{item.org}</dd>
             </div>
           )
@@ -118,7 +118,7 @@ const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
         <nav class="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
           {prev ? (
             <a href={localePath(`/work/${prev.id}/`, locale)} class="card card-hover p-4">
-              <p class="font-mono text-[11px] text-muted">← {t(locale, 'blog.prev')}</p>
+              <p class="tabular-nums text-xs text-muted">← {t(locale, 'blog.prev')}</p>
               <p class="mt-1 font-medium leading-snug">{prev.title}</p>
             </a>
           ) : (
@@ -126,7 +126,7 @@ const contentLang = locale === 'zh-TW' && !usingZhBody ? 'en' : undefined;
           )}
           {next && (
             <a href={localePath(`/work/${next.id}/`, locale)} class="card card-hover p-4 text-right">
-              <p class="font-mono text-[11px] text-muted">{t(locale, 'blog.next')} →</p>
+              <p class="tabular-nums text-xs text-muted">{t(locale, 'blog.next')} →</p>
               <p class="mt-1 font-medium leading-snug">{next.title}</p>
             </a>
           )}

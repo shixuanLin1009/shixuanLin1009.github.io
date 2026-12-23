@@ -16,10 +16,9 @@ const resume = await getResumeData(locale, Astro.site);
   <div class="container-page max-w-4xl py-12 sm:py-16">
     <header class="mb-10 flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p class="eyebrow mb-2">~/resume</p>
         <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{resume.name}</h1>
         <p class="mt-2 text-lg text-muted">{resume.headline}</p>
-        <ul class="mt-2 flex flex-wrap gap-x-3 font-mono text-xs text-muted">
+        <ul class="mt-2 flex flex-wrap gap-x-3 tabular-nums text-xs text-muted">
           {
             resume.contact.map((c) => (
               <li>
@@ -67,7 +66,7 @@ const resume = await getResumeData(locale, Astro.site);
                             item.title
                           )}
                         </h3>
-                        {item.dates && <span class="shrink-0 font-mono text-xs text-muted">{item.dates}</span>}
+                        {item.dates && <span class="shrink-0 tabular-nums text-xs text-muted">{item.dates}</span>}
                       </div>
                       {(item.subtitle || item.location) && (
                         <div class="mt-0.5 flex flex-wrap justify-between gap-x-4 text-sm text-muted">
@@ -77,7 +76,7 @@ const resume = await getResumeData(locale, Astro.site);
                       )}
                       {item.detail && <p class="mt-1.5 text-sm text-muted">{item.detail}</p>}
                       {item.certificate && (
-                        <a href={item.certificate} class="mt-1 inline-flex items-center gap-1 font-mono text-xs text-muted transition hover:text-accent" target="_blank" rel="noopener">
+                        <a href={item.certificate} class="mt-1 inline-flex items-center gap-1 tabular-nums text-xs text-muted transition hover:text-accent" target="_blank" rel="noopener">
                           <Icon name="pdf" size={12} />
                           {t(locale, 'work.certificate')}
                         </a>

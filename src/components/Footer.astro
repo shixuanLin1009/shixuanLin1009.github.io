@@ -15,7 +15,7 @@ const year = new Date().getFullYear();
   <div class="container-page flex flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
     <div class="space-y-1">
       <p>© {year} {profile.name}{settings.footer && <span> · {settings.footer}</span>}</p>
-      <p class="font-mono text-xs">{t(locale, 'footer.built')}</p>
+      <p class="tabular-nums text-xs">{t(locale, 'footer.built')}</p>
     </div>
     <div class="flex items-center gap-1">
       {
