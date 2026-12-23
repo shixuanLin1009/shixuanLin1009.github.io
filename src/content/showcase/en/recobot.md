@@ -59,7 +59,7 @@ The detector favors precision over recall, so the robot rarely chases false posi
 - **Narrow view:** the 320×320 input keeps the frame rate high but throws away information.
 - **Hand-tuned:** camera placement, motor gains and PID parameters all have to be tuned by hand.
 
-**Try it above.** The interactive demo at the top of this page runs the same pipeline in your browser. Turn the Kalman filter off, or raise the detection miss rate and latency, and see how often the JetBot still catches the paper. In 400 simulated drops with the default settings, it catches about 84% with the filter and 79% without.
+**Try it above.** The interactive demo at the top of this page puts the JetBot in a physics simulation in your browser. Drive it yourself, or compare two controllers: PID, as on the real robot, and a small neural network I trained in the simulator afterwards. In 1,000 simulated drops with the default settings, the network catches about 89% and PID 58%. Without the Kalman filter, that falls to 63% and 47%.
 
 ## What I learned
 
