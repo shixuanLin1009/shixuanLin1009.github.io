@@ -1,6 +1,6 @@
 en:
   name: Shixuan Lin
-  headline: AI Researcher / Engineer
+  headline: AI Researcher / Engineer / AI Builder
   tagline: Computer Vision · Deep Reinforcement Learning · LLM Systems
   affiliation: M.S. student, Miin Wu School of Computing, National Cheng Kung University
   bio: >-
@@ -51,7 +51,7 @@ en:
     - 林世璿
 zh-TW:
   name: 林世璿
-  headline: AI 研究員／工程師
+  headline: AI 研究員／工程師／AI Builder
   tagline: 電腦視覺 · 深度強化學習 · LLM 系統
   affiliation: 國立成功大學 敏求智慧運算學院 智慧科技系統碩士學程
   bio: 我做的是會看、會判斷，也真正有人在用的 AI。研究上，我用**深度強化學習**教攝影機和機器人「看哪裡、怎麼動」；實務上，我把 AI 系統從想法一路做到上線，例如為成大圖書館打造的 **AI 對話平台**。
