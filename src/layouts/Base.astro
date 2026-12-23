@@ -101,12 +101,5 @@ const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
     </main>
     <Footer locale={locale} />
     {import.meta.env.DEV && <PalettePicker />}
-    <script>
-      // Restore obfuscated mailto: links (see protectedHref in src/lib/markdown.ts).
-      for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-m]')) {
-        const decoded = new TextDecoder().decode(Uint8Array.from(atob(a.dataset.m ?? ''), (c) => c.charCodeAt(0)));
-        a.href = [...decoded].reverse().join('');
-      }
-    </script>
   </body>
 </html>

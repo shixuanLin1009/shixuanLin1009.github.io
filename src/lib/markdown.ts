@@ -27,15 +27,6 @@ export function blockMd(text = ''): string {
     .join('');
 }
 
-/**
- * Attributes for a link whose URL should not appear verbatim in the HTML
- * (mailto: links). `MailDecode` in the base layout restores the href on load.
- */
-export function protectedHref(url: string): Record<string, string> {
-  if (!url.startsWith('mailto:')) return { href: url };
-  return { href: '#', 'data-m': Buffer.from([...url].reverse().join(''), 'utf8').toString('base64') };
-}
-
 /** Strip inline Markdown markers, e.g. for meta descriptions and the PDF fallback. */
 export const plainMd = (text = '') =>
   text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');

@@ -1,7 +1,6 @@
 ---
 import { getProfile, getSettings, getSocials } from '../lib/content';
 import { t, type Locale } from '../lib/i18n';
-import { protectedHref } from '../lib/markdown';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -22,10 +21,10 @@ const year = new Date().getFullYear();
       {
         socials.map((s) => (
           <a
-            {...protectedHref(s.url)}
+            href={s.url}
             class="rounded-md p-2 transition hover:text-fg"
             aria-label={s.label}
-            title={s.label}
+            title={s.url.startsWith('mailto:') ? s.url.slice(7) : s.label}
             {...(s.url.startsWith('http') ? { target: '_blank', rel: 'noopener me' } : {})}
           >
             <Icon name={s.platform} size={16} />
