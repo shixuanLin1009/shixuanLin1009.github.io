@@ -10,6 +10,7 @@ import {
   profileSchema,
   publicationSchema,
   resumeLayoutSchema,
+  servicesSchema,
   settingsSchema,
   showcaseSchema,
   skillGroupSchema,
@@ -33,6 +34,7 @@ export const collections = {
   profile: defineCollection({ loader: singleton('profile'), schema: i18nYaml(profileSchema) }),
   socials: defineCollection({ loader: singleton('socials'), schema: socialsSchema }),
   settings: defineCollection({ loader: singleton('settings'), schema: i18nYaml(settingsSchema) }),
+  services: defineCollection({ loader: singleton('services'), schema: i18nYaml(servicesSchema) }),
   resumeLayout: defineCollection({ loader: singleton('resume'), schema: resumeLayoutSchema }),
 
   // Folder collections of YAML entries (Sveltia i18n `single_file`).

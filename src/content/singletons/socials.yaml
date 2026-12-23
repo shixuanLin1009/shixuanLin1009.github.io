@@ -12,6 +12,7 @@ items:
     label: NCKU Email
     url: mailto:nm6144046@gs.ncku.edu.tw
     showInHero: false
+    hidden: true
   - platform: linkedin
     label: LinkedIn
     url: https://www.linkedin.com/

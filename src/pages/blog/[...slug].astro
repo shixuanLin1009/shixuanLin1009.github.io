@@ -32,14 +32,13 @@ const cover = resolveCover(post);
   locale={locale}
   title={post.data.title}
   description={post.data.description}
-  image={typeof cover === 'string' ? cover : cover?.src}
   type="article"
   alternates={false}
   noindex={post.data.unlisted}
 >
   <div class="container-page py-12 sm:py-16 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12">
     <article class="mx-auto w-full max-w-3xl">
-      <a href={localePath('/blog/', locale)} class="mb-8 inline-block font-mono text-xs text-muted transition hover:text-accent" data-pagefind-ignore>
+      <a href={localePath('/blog/', locale)} class="mb-8 inline-block tabular-nums text-xs text-muted transition hover:text-accent" data-pagefind-ignore>
         ← {t(locale, 'blog.title')}
       </a>
       {
@@ -50,7 +49,7 @@ const cover = resolveCover(post);
         )
       }
       <header class="mb-10">
-        <div class="mb-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted" data-pagefind-ignore>
+        <div class="mb-3 flex flex-wrap items-center gap-2 tabular-nums text-xs text-muted" data-pagefind-ignore>
           <a href={`${localePath('/blog/', locale)}?c=${post.data.category}`} class="text-accent">{categoryLabel(post.data.category, locale)}</a>
           <span>·</span>
           <time datetime={isoDay(post.data.date)}>{formatDay(post.data.date, locale)}</time>
@@ -99,7 +98,7 @@ const cover = resolveCover(post);
         {
           older ? (
             <a href={`/blog/${older.id}/`} class="card card-hover p-4">
-              <p class="font-mono text-[11px] text-muted">← {t(locale, 'blog.prev')}</p>
+              <p class="tabular-nums text-xs text-muted">← {t(locale, 'blog.prev')}</p>
               <p class="mt-1 font-medium leading-snug">{older.data.title}</p>
             </a>
           ) : (
@@ -109,7 +108,7 @@ const cover = resolveCover(post);
         {
           newer && (
             <a href={`/blog/${newer.id}/`} class="card card-hover p-4 text-right">
-              <p class="font-mono text-[11px] text-muted">{t(locale, 'blog.next')} →</p>
+              <p class="tabular-nums text-xs text-muted">{t(locale, 'blog.next')} →</p>
               <p class="mt-1 font-medium leading-snug">{newer.data.title}</p>
             </a>
           )

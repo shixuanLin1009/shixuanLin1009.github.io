@@ -40,7 +40,7 @@ const angle = Math.floor(rand() * 360);
     {cells.map((c) => <rect x={c.x * 10 + 1} y={c.y * 10 + 1} width="8" height="8" rx="1.6" fill="var(--accent)" opacity={c.o.toFixed(2)} />)}
   </svg>
   <div class="absolute inset-0 bg-gradient-to-t from-surface/80 via-surface/10 to-transparent"></div>
-  <div class="absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-surface/80 px-2 py-1 font-mono text-[11px] text-muted backdrop-blur">
+  <div class="absolute bottom-3 left-3 flex items-center gap-2 rounded-md bg-surface/80 px-2 py-1 tabular-nums text-xs text-muted backdrop-blur">
     <Icon name={icon} size={13} class="text-accent" />
     {label && <span>{label}</span>}
   </div>

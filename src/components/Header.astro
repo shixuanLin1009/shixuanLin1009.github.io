@@ -14,6 +14,7 @@ const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
 
 const nav = [
   { href: localePath('/', locale), label: t(locale, 'nav.about'), match: /^\/(zh\/?)?$|\/work\// },
+  { href: localePath('/services/', locale), label: t(locale, 'nav.services'), match: /\/services/ },
   { href: localePath('/publications/', locale), label: t(locale, 'nav.publications'), match: /\/publications/ },
   { href: localePath('/resume/', locale), label: t(locale, 'nav.resume'), match: /\/resume/ },
   { href: localePath('/blog/', locale), label: t(locale, 'nav.blog'), match: /\/blog/ },
@@ -52,7 +53,7 @@ const path = Astro.url.pathname;
       <Search locale={locale} />
       <a
         href={switchLocalePath(Astro.url, other)}
-        class="lang-switch rounded-md px-2 py-1.5 font-mono text-xs text-muted transition hover:text-fg"
+        class="lang-switch rounded-md px-2 py-1.5 tabular-nums text-xs text-muted transition hover:text-fg"
         aria-label={`${t(locale, 'lang.switch')} — ${t(locale, 'lang.switchLabel')}`}
         data-lang={other}
         hreflang={other === 'en' ? 'en' : 'zh-Hant-TW'}

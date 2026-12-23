@@ -1,0 +1,128 @@
+---
+import Icon from '../components/Icon.astro';
+import PlatformDiagram from '../components/PlatformDiagram.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Base from '../layouts/Base.astro';
+import { getProfile, getServices } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const [page, profile] = await Promise.all([getServices(locale), getProfile(locale)]);
+const { case: study } = page;
+const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(t(locale, 'services.mailSubject'))}`;
+---
+
+<Base locale={locale} title={page.title} description={page.intro}>
+  <section class="grid-bg border-b border-line">
+    <div class="container-page py-14 sm:py-20">
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
+      <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{page.intro}</p>
+      <div class="mt-7 flex flex-wrap items-center gap-2">
+        {page.bookingUrl && <a href={page.bookingUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="calendar" size={15} />{t(locale, 'services.book')}</a>}
+        <a href={mailto} class={page.bookingUrl ? 'btn' : 'btn-primary'}><Icon name="mail" size={15} />{t(locale, 'services.contact')}</a>
+        <a href="#case" class="btn">{t(locale, 'services.seeCase')}</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="container-page space-y-20 py-16">
+    <section>
+      <SectionHeading title={t(locale, 'services.what')} />
+      <div class="grid gap-5 md:grid-cols-3">
+        {
+          page.services.map((s) => (
+            <div class="card p-5">
+              <Icon name={s.icon ?? 'code'} size={22} class="text-accent" />
+              <h3 class="mt-3 text-lg font-semibold tracking-tight">{s.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">{s.text}</p>
+              <ul class="mt-4 space-y-1.5 text-sm">
+                {s.points.map((p) => (
+                  <li class="flex gap-2">
+                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    <span>{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="case" class="scroll-mt-20">
+      <p class="eyebrow mb-1">{t(locale, 'services.case')}</p>
+      <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{study.title}</h2>
+      <p class="mt-2 text-sm text-muted"><span class="font-medium text-fg">{study.client}</span> · {study.role}</p>
+
+      <dl class="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
+        {
+          study.results.map((r) => (
+            <div class="flex flex-col bg-surface p-4 sm:p-5">
+              <dt class="order-2 mt-1 text-sm text-muted">{r.label}</dt>
+              <dd class="text-lg font-semibold tracking-tight text-accent sm:text-xl">{r.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="mt-8 grid gap-8 md:grid-cols-2">
+        <div>
+          <h3 class="font-semibold">{t(locale, 'services.challenge')}</h3>
+          <p class="mt-2 leading-relaxed text-muted">{study.challenge}</p>
+        </div>
+        <div>
+          <h3 class="font-semibold">{t(locale, 'services.solution')}</h3>
+          <p class="mt-2 leading-relaxed text-muted">{study.solution}</p>
+        </div>
+      </div>
+
+      <div class="mt-8"><PlatformDiagram locale={locale} /></div>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <div>
+          <h3 class="font-semibold">{t(locale, 'services.deliverables')}</h3>
+          <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+            {
+              study.deliverables.map((d) => (
+                <li class="flex gap-2">
+                  <Icon name="badge" size={16} class="mt-0.5 shrink-0 text-accent" />
+                  <span>{d}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {study.slug && <a href={localePath(`/work/${study.slug}/`, locale)} class="btn justify-self-start">{t(locale, 'services.fullCase')} →</a>}
+      </div>
+    </section>
+
+    <section>
+      <SectionHeading title={t(locale, 'services.process')} />
+      <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          page.process.map((step, i) => (
+            <li class="border-t-2 border-accent pt-4">
+              <p class="tabular-nums text-xs text-muted">{i + 1}</p>
+              <h3 class="mt-1 font-semibold">{step.title}</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="card flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight">{t(locale, 'services.ctaTitle')}</h2>
+        <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{t(locale, 'services.ctaText')}</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-2">
+        {page.bookingUrl && <a href={page.bookingUrl} class="btn-primary" target="_blank" rel="noopener"><Icon name="calendar" size={15} />{t(locale, 'services.book')}</a>}
+        <a href={mailto} class={page.bookingUrl ? 'btn' : 'btn-primary'}><Icon name="mail" size={15} />{profile.email}</a>
+      </div>
+    </section>
+  </div>
+</Base>

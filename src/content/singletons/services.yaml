@@ -1,0 +1,102 @@
+en:
+  title: AI consulting & engineering
+  intro: I help organizations put AI to work inside their own walls. That means people sign in with the accounts they already have, spending stays under control, and your team can run the system after I leave.
+  services:
+    - icon: users
+      title: Private AI chat platform
+      text: A ChatGPT-style assistant for your staff or members, on infrastructure you control.
+      points:
+        - Single sign-on with your existing accounts (SAML / OIDC)
+        - Models, budgets and rate limits by role
+        - Cloud and self-hosted models behind one gateway
+    - icon: video
+      title: Computer vision systems
+      text: Detection, tracking and video understanding, from collecting data to a working system.
+      points:
+        - Custom datasets and detector training
+        - Multi-object tracking and active camera control
+        - Edge deployment on NVIDIA Jetson
+    - icon: lightbulb
+      title: AI proof of concept
+      text: Find out whether an idea works before you commit a full budget to it.
+      points:
+        - RAG and LLM agents on your documents
+        - Evaluation with numbers, not impressions
+        - A clear go / no-go recommendation
+  case:
+    title: An AI chat platform for a university library
+    client: National Cheng Kung University Library
+    role: Built as the library's part-time student programmer and sole engineer, October to December 2026
+    slug: library-ai-platform
+    challenge: The library wanted to offer AI to readers and staff. People had to sign in with their existing library account, the cost had to stay affordable, and what each person could use had to depend on who they are.
+    solution: I connected three open-source systems into one platform. Open WebUI is the chat interface, Keycloak handles sign-in and roles, and LiteLLM controls models, budgets and usage.
+    results:
+      - { value: 2 months, label: from requirements to campus launch }
+      - { value: 13 / 13, label: automated checks passed on the prototype }
+      - { value: 1.7 MB → 1.7 KB, label: sign-in redirect page size }
+      - { value: "11", label: one-click maintenance buttons for staff }
+    deliverables:
+      - Running platform behind one HTTPS address on the campus network
+      - Web interface to manage models, keys and budgets
+      - Daily backups, and updates that roll back if they fail
+      - 10-page operations manual and a technical documentation site
+  process:
+    - title: Understand
+      text: We talk through who will use it, which accounts and data you have, and what it may cost.
+    - title: Prototype
+      text: A small working version, with checks you can see pass or fail.
+    - title: Launch
+      text: Deployment on your network, with sign-in, limits, monitoring and backups in place.
+    - title: Hand over
+      text: Manuals and maintenance tools, so your team can run it without me.
+zh-TW:
+  title: AI 顧問與系統建置
+  intro: 我協助組織把 AI 真正用在自己的環境裡：使用者用原本的帳號就能登入、費用控制得住，交付之後你的團隊也能自己維運。
+  services:
+    - icon: users
+      title: 組織專屬 AI 對話平台
+      text: 給員工或會員使用、類似 ChatGPT 的 AI 助理，架設在你們自己能掌控的環境。
+      points:
+        - 串接現有帳號單一登入（SAML／OIDC）
+        - 依身分設定可用模型、預算與次數上限
+        - 雲端與自架模型用同一個閘道管理
+    - icon: video
+      title: 電腦視覺系統
+      text: 物件偵測、追蹤與影片理解，從收集資料做到可以運作的系統。
+      points:
+        - 自建資料集與訓練偵測模型
+        - 多目標追蹤與主動式攝影機控制
+        - 部署到 NVIDIA Jetson 邊緣裝置
+    - icon: lightbulb
+      title: AI 概念驗證
+      text: 在投入完整預算之前，先確認想法行不行得通。
+      points:
+        - 以你們的文件建立 RAG 與 LLM Agent
+        - 用數據評估成效，不憑感覺
+        - 給出明確的「做或不做」建議
+  case:
+    title: 為大學圖書館打造 AI 對話平台
+    client: 國立成功大學圖書館
+    role: 以圖書館程式設計師工讀生身分獨立開發，2026 年 10 月至 12 月
+    slug: library-ai-platform
+    challenge: 圖書館想提供 AI 給讀者和館員使用，但必須能用原本的圖書館帳號登入、費用要負擔得起，而且每個人能用什麼要依身分決定。
+    solution: 我把三套開源系統整合成一個平台：Open WebUI 是對話介面，Keycloak 負責登入與身分，LiteLLM 管理模型、預算與用量。
+    results:
+      - { value: 2 個月, label: 從需求分析到校內上線 }
+      - { value: 13 / 13, label: 原型通過的自動化驗證 }
+      - { value: 1.7 MB → 1.7 KB, label: 登入轉送頁大小 }
+      - { value: 11 個, label: 館員可用的一鍵維護按鈕 }
+    deliverables:
+      - 校內單一 HTTPS 網址、可正式使用的平台
+      - 管理模型、金鑰與預算的網頁介面
+      - 每日自動備份，更新失敗會自動復原
+      - 10 頁操作手冊與技術文件站
+  process:
+    - title: 了解需求
+      text: 確認誰會使用、有哪些帳號與資料，以及能接受的費用。
+    - title: 製作原型
+      text: 先做出能運作的小版本，並附上看得到結果的驗證項目。
+    - title: 正式上線
+      text: 部署到你們的網路環境，登入、額度、監控與備份一次到位。
+    - title: 交付維運
+      text: 提供手冊與維護工具，讓你們的團隊不靠我也能維運。

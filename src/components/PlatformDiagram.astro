@@ -1,0 +1,87 @@
+---
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const L = (k: 'users' | 'chat' | 'login' | 'gateway' | 'campus' | 'cloud' | 'local' | 'caption') => t(locale, `diagram.${k}`);
+---
+
+<!-- Library AI platform: sign-in on one side, models on the other, chat in the middle. -->
+<figure class="platform-diagram card p-4 sm:p-7">
+  <div class="grid items-stretch gap-3 text-center md:grid-cols-[1fr_auto_1fr_auto_1fr]">
+    <div class="flex flex-col justify-center gap-3">
+      <div class="node">{L('campus')}<small>SAML</small></div>
+      <div class="link-v">↕</div>
+      <div class="node node-main">Keycloak<small>{L('login')}</small></div>
+    </div>
+    <div class="link-h"><span>OIDC</span></div>
+    <div class="flex flex-col justify-center gap-3">
+      {/* Hidden on phones, where the stacked order would wrongly link it to Keycloak. */}
+      <div class="node hidden md:block">{L('users')}<small>nginx · HTTPS</small></div>
+      <div class="link-v hidden md:block">↕</div>
+      <div class="node node-main">Open WebUI<small>{L('chat')}</small></div>
+    </div>
+    <div class="link-h"><span>API</span></div>
+    <div class="flex flex-col justify-center gap-3 md:flex-col-reverse">
+      <div class="node node-main">LiteLLM<small>{L('gateway')}</small></div>
+      <div class="link-v">↕</div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="node">Groq<small>{L('cloud')}</small></div>
+        <div class="node">Ollama<small>{L('local')}</small></div>
+      </div>
+    </div>
+  </div>
+  <figcaption class="mt-5 text-center text-xs text-muted">{L('caption')}</figcaption>
+</figure>
+
+<style>
+  .node {
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--bg);
+    padding: 0.8rem 0.6rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .node small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .node-main {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .link-v,
+  .link-h {
+    color: var(--muted);
+    line-height: 1;
+  }
+  .link-h {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+  }
+  .link-h::after {
+    content: '↔';
+    font-size: 1.1rem;
+  }
+  /* Side links join the bottom row: Keycloak, Open WebUI and LiteLLM. */
+  @media (min-width: 768px) {
+    .link-h {
+      justify-content: flex-end;
+      padding-bottom: 1.35rem;
+    }
+  }
+  @media (max-width: 767px) {
+    .link-h::after {
+      content: '↕';
+    }
+  }
+</style>

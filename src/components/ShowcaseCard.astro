@@ -16,7 +16,7 @@ const tags = item.tags.slice(0, size === 'lg' ? 5 : 4);
 ---
 
 <a href={href} class="card card-hover group flex flex-col overflow-hidden">
-  <div class:list={['relative w-full overflow-hidden border-b border-line', size === 'lg' ? 'aspect-[16/9]' : 'aspect-[2/1]']}>
+  <div class:list={['relative w-full overflow-hidden border-b border-line', size === 'lg' ? 'aspect-[16/9]' : 'aspect-[2/1]', !item.cover && 'hidden sm:block']}>
     {
       item.cover ? (
         <img
@@ -32,7 +32,7 @@ const tags = item.tags.slice(0, size === 'lg' ? 5 : 4);
     }
   </div>
   <div class="flex flex-1 flex-col gap-2 p-4">
-    <p class="font-mono text-[11px] text-muted">{formatRange(item.date, item.endDate, locale, { current: item.ongoing })}{item.org && ` · ${item.org}`}</p>
+    <p class="tabular-nums text-xs text-muted">{formatRange(item.date, item.endDate, locale, { current: item.ongoing })}{item.org && ` · ${item.org}`}</p>
     <h3 class:list={['font-semibold leading-snug tracking-tight transition group-hover:text-accent', size === 'lg' ? 'text-lg' : 'text-base']}>
       {item.title}
     </h3>

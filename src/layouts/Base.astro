@@ -1,8 +1,8 @@
 ---
-import '@fontsource-variable/inter';
-import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/schibsted-grotesk/wght-italic.css';
+import sansLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import '@fontsource-variable/jetbrains-mono';
-import monoLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 // Chinese text uses the system font (PingFang / Microsoft JhengHei / Noto Sans CJK):
 // a CJK webfont would add 1–2 MB per page.
@@ -13,12 +13,12 @@ import LangSuggest from '../components/LangSuggest.astro';
 import PalettePicker from '../components/PalettePicker.astro';
 import { getProfile, getSettings } from '../lib/content';
 import { htmlLang, switchLocalePath, type Locale } from '../lib/i18n';
+import { ogPath } from '../lib/og';
 
 interface Props {
   locale: Locale;
   title?: string;
   description?: string;
-  image?: string;
   /** Override the document language (blog posts keep their own language). */
   contentLang?: Locale;
   /** Set false for pages that exist in one language only. */
@@ -29,12 +29,12 @@ interface Props {
   searchable?: boolean;
 }
 
-const { locale, title, description, image, contentLang, alternates = true, type = 'website', noindex = false, searchable = true } = Astro.props;
+const { locale, title, description, contentLang, alternates = true, type = 'website', noindex = false, searchable = true } = Astro.props;
 const [settings, profile] = await Promise.all([getSettings(locale), getProfile(locale)]);
 const pageTitle = title ? `${title} · ${profile.name}` : settings.title;
 const pageDescription = description ?? settings.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image ?? profile.avatar ?? '/favicon.svg', Astro.site);
+const ogImage = new URL(ogPath(Astro.url.pathname), Astro.site);
 const lang = htmlLang[contentLang ?? locale];
 const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
 ---
@@ -56,8 +56,7 @@ const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
       )
     }
     {noindex && <meta name="robots" content="noindex" />}
-    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Blog`} href="/rss.xml" />
     <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)" />
@@ -67,8 +66,11 @@ const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
     <meta property="og:locale" content={lang.replace('-Hant', '').replace('-', '_')} />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (() => {
         let stored = null;

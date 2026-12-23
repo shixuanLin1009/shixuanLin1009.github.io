@@ -9,6 +9,7 @@ org: NCKU Innovation Headquarters & NCKU Accelerator
 location: Tainan, Taiwan
 tags: [Entrepreneurship]
 links: []
+draft: true
 order: 6
 certificate:
   image: /uploads/showcase/certificates/simulation-startup-2024.webp

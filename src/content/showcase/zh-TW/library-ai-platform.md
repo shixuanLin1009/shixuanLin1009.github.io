@@ -3,6 +3,7 @@ title: 圖書館 AI 對話平台
 summary: 為成大圖書館打造的 AI 對話平台：讀者和館員用校園帳號登入，依身分使用不同的 AI 模型與用量額度。2026 年 10 月完成原型，11 月在校內上線並交付館方。
 role: 程式設計師工讀生（獨立負責）
 org: 成功大學圖書館
+coverAlt: 系統架構：校園帳號經 Keycloak 登入（SAML 轉 OIDC），使用者在 Open WebUI 對話，LiteLLM 控管 Groq 雲端模型與自架的 Ollama 模型。
 ---
 
 ## 背景

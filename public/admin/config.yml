@@ -58,6 +58,17 @@ collections:
           - { name: name, label: 姓名 Name, widget: string, i18n: true, required: [en] }
           - { name: headline, label: 頭銜 Headline, widget: string, i18n: true, required: [en], hint: 'e.g. AI Researcher / Engineer' }
           - { name: tagline, label: 研究方向一行 Tagline, widget: string, i18n: true, required: false }
+          - { name: availability, label: 求職／合作狀態 Availability, widget: string, i18n: true, required: false, hint: 首頁最上方那行；留空則顯示單位。 }
+          - name: highlights
+            label: 首頁成果數字 Highlights
+            widget: list
+            i18n: true
+            required: false
+            max: 3
+            fields:
+              - { name: value, label: 數字 Value, widget: string }
+              - { name: label, label: 說明 Label, widget: string }
+              - { name: url, label: 站內連結 Link, widget: string, required: false, hint: '例如 /work/sarc-ptz/' }
           - { name: affiliation, label: 單位 Affiliation, widget: string, i18n: true, required: false }
           - name: bio
             label: 首頁短介紹 Short bio
@@ -90,6 +101,50 @@ collections:
             required: false
             hint: 在 Publications 作者列表中自動加粗這些名字。
             field: { name: variant, label: Variant, widget: string }
+
+      - name: services
+        label: 合作服務頁 Services
+        file: src/content/singletons/services.yaml
+        i18n: true
+        fields:
+          - { name: title, label: 標題 Title, widget: string, i18n: true, required: [en] }
+          - { name: intro, label: 介紹 Intro, widget: text, i18n: true, required: [en] }
+          - { name: bookingUrl, label: 線上預約網址 Booking link, widget: string, i18n: duplicate, required: false, hint: '例如 https://cal.com/你的帳號/30min；填了才會出現預約按鈕' }
+          - name: services
+            label: 服務項目 Services
+            widget: list
+            i18n: true
+            fields:
+              - { name: icon, label: 圖示 Icon, widget: string, required: false }
+              - { name: title, label: 名稱 Title, widget: string }
+              - { name: text, label: 說明 Text, widget: text }
+              - { name: points, label: 重點 Points, widget: list, required: false, field: { name: point, label: Point, widget: string } }
+          - name: case
+            label: 案例 Case study
+            widget: object
+            i18n: true
+            fields:
+              - { name: title, label: 標題 Title, widget: string, i18n: true }
+              - { name: client, label: 客戶 Client, widget: string, i18n: true }
+              - { name: role, label: 我的角色 Role, widget: string, i18n: true }
+              - { name: slug, label: 作品頁代稱 Work slug, widget: string, i18n: true, required: false }
+              - { name: challenge, label: 問題 Challenge, widget: text, i18n: true }
+              - { name: solution, label: 做法 Solution, widget: text, i18n: true }
+              - name: results
+                label: 成果數字 Results
+                widget: list
+                i18n: true
+                fields:
+                  - { name: value, label: 數字 Value, widget: string }
+                  - { name: label, label: 說明 Label, widget: string }
+              - { name: deliverables, label: 交付內容 Deliverables, widget: list, i18n: true, field: { name: item, label: Item, widget: string } }
+          - name: process
+            label: 合作流程 Process
+            widget: list
+            i18n: true
+            fields:
+              - { name: title, label: 步驟 Title, widget: string }
+              - { name: text, label: 說明 Text, widget: text }
 
       - name: socials
         label: 社群連結 Social links

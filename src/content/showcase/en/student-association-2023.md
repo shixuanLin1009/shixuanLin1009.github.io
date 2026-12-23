@@ -9,6 +9,7 @@ org: Department of Industrial and Information Management, NCKU
 location: Tainan, Taiwan
 tags: [Student Association, Public Relations]
 links: []
+draft: true
 order: 4
 certificate:
   image: /uploads/showcase/certificates/student-association-2023.webp

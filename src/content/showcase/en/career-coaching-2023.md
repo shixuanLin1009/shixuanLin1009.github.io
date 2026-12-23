@@ -9,6 +9,7 @@ org: National Cheng Kung University
 location: Tainan, Taiwan
 tags: [Career Development, Industry Mentorship]
 links: []
+draft: true
 order: 3
 certificate:
   image: /uploads/showcase/certificates/career-coaching-2023.webp
