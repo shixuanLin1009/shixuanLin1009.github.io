@@ -8,7 +8,7 @@ const showDrafts = import.meta.env.DEV;
 const byOrderThenDate = <T extends { order?: number }>(date: (x: T) => Date | undefined) => (a: T, b: T) =>
   (a.order ?? 0) - (b.order ?? 0) || (date(b)?.getTime() ?? 0) - (date(a)?.getTime() ?? 0);
 
-async function singleton<C extends 'profile' | 'settings' | 'socials' | 'resumeLayout'>(collection: C, id: string) {
+async function singleton<C extends 'profile' | 'settings' | 'socials' | 'services' | 'resumeLayout'>(collection: C, id: string) {
   const entry = await getEntry(collection, id);
   if (!entry) throw new Error(`Missing singleton src/content/singletons/${id}.yaml`);
   return entry.data as CollectionEntry<C>['data'];
@@ -16,6 +16,7 @@ async function singleton<C extends 'profile' | 'settings' | 'socials' | 'resumeL
 
 export const getProfile = async (locale: Locale) => localize(await singleton('profile', 'profile'), locale);
 export const getSettings = async (locale: Locale) => localize(await singleton('settings', 'settings'), locale);
+export const getServices = async (locale: Locale) => localize(await singleton('services', 'services'), locale);
 export const getSocials = async () => (await singleton('socials', 'socials')).items.filter((s) => !s.hidden);
 
 export async function getCategories(locale: Locale) {

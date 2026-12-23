@@ -7,6 +7,8 @@ endDate: 2026-12-31
 role: Student Programmer (sole engineer)
 org: NCKU Library
 tags: [Docker, Keycloak, SAML, OIDC, Open WebUI, LiteLLM, Groq, Ollama, nginx, PostgreSQL, Redis, Python]
+cover: /uploads/showcase/library-architecture.webp
+coverAlt: "Architecture: campus accounts sign in through Keycloak (SAML to OIDC), users chat in Open WebUI, and LiteLLM controls access to Groq cloud models and self-hosted Ollama models."
 links: []
 featured: true
 order: 0

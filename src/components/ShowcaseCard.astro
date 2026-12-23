@@ -16,7 +16,7 @@ const tags = item.tags.slice(0, size === 'lg' ? 5 : 4);
 ---
 
 <a href={href} class="card card-hover group flex flex-col overflow-hidden">
-  <div class:list={['relative w-full overflow-hidden border-b border-line', size === 'lg' ? 'aspect-[16/9]' : 'aspect-[2/1]']}>
+  <div class:list={['relative w-full overflow-hidden border-b border-line', size === 'lg' ? 'aspect-[16/9]' : 'aspect-[2/1]', !item.cover && 'hidden sm:block']}>
     {
       item.cover ? (
         <img

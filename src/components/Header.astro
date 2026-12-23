@@ -14,6 +14,7 @@ const other: Locale = locale === 'en' ? 'zh-TW' : 'en';
 
 const nav = [
   { href: localePath('/', locale), label: t(locale, 'nav.about'), match: /^\/(zh\/?)?$|\/work\// },
+  { href: localePath('/services/', locale), label: t(locale, 'nav.services'), match: /\/services/ },
   { href: localePath('/publications/', locale), label: t(locale, 'nav.publications'), match: /\/publications/ },
   { href: localePath('/resume/', locale), label: t(locale, 'nav.resume'), match: /\/resume/ },
   { href: localePath('/blog/', locale), label: t(locale, 'nav.blog'), match: /\/blog/ },

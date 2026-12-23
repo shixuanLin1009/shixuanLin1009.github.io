@@ -7,6 +7,7 @@ import ShowcaseCard from '../components/ShowcaseCard.astro';
 import Base from '../layouts/Base.astro';
 import {
   getCategories,
+  getExperience,
   getListedPosts,
   getNews,
   getProfile,
@@ -15,7 +16,7 @@ import {
   getSocials,
   readingMinutes,
 } from '../lib/content';
-import { formatDay, formatMonth, isoDay, localePath, t, type Locale } from '../lib/i18n';
+import { formatDay, formatMonth, formatRange, isoDay, localePath, t, type Locale } from '../lib/i18n';
 import { blockMd, inlineMd } from '../lib/markdown';
 
 interface Props {
@@ -23,7 +24,7 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-const [profile, socials, categories, showcase, news, publications, posts] = await Promise.all([
+const [profile, socials, categories, showcase, news, publications, posts, experience] = await Promise.all([
   getProfile(locale),
   getSocials(),
   getCategories(locale),
@@ -31,9 +32,19 @@ const [profile, socials, categories, showcase, news, publications, posts] = awai
   getNews(locale),
   getPublications(),
   getListedPosts(),
+  getExperience(locale),
 ]);
 
-const featured = showcase.filter((i) => i.featured);
+// An item with an interactive demo gets its own band instead of a card.
+const demoItem = showcase.find((i) => i.featured && i.demo);
+const featured = showcase.filter((i) => i.featured && i !== demoItem);
+const jobs = experience.slice(0, 3);
+// Longer lists start collapsed: this many items stay visible.
+const VISIBLE = { cards: 3, list: 2 };
+const [aboutIntro, aboutMore] = (() => {
+  const parts = (profile.about ?? '').split(/\n\s*\n/).filter(Boolean);
+  return [parts.slice(0, 2).join('\n\n'), parts.slice(2).join('\n\n')];
+})();
 const sections = categories
   .filter((c) => c.showOnHome)
   .map((c) => ({ category: c, items: showcase.filter((i) => i.category === c.id && !i.featured) }))
@@ -41,7 +52,8 @@ const sections = categories
 const categoryById = new Map(categories.map((c) => [c.id, c]));
 const selectedPubs = publications.filter((p) => p.selected);
 const heroSocials = socials.filter((s) => s.showInHero);
-const latestPosts = posts.slice(0, 3);
+// Posts are single-language, so each home page shows only its own.
+const latestPosts = posts.filter((p) => p.data.lang === locale).slice(0, 3);
 let n = 0;
 const nextIndex = () => String(++n).padStart(2, '0');
 ---
@@ -54,18 +66,23 @@ const nextIndex = () => String(++n).padStart(2, '0');
       <div class="max-w-2xl" data-neural-avoid>
         <p class="eyebrow mb-4 flex items-center gap-2">
           <span class="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-accent-2"></span>
-          {profile.affiliation}
+          {profile.availability ?? profile.affiliation}
         </p>
         <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">
           {profile.name}
         </h1>
         <p class="mt-3 text-xl font-medium sm:text-2xl"><span class="gradient-text">{profile.headline}</span></p>
         {profile.tagline && <p class="mt-3 font-mono text-sm text-muted">{profile.tagline}</p>}
+        {profile.availability && profile.affiliation && <p class="mt-1 text-sm text-muted">{profile.affiliation}</p>}
         <div class="mt-6 max-w-xl space-y-3 leading-relaxed text-muted [&_strong]:font-semibold [&_strong]:text-fg" set:html={blockMd(profile.bio)} />
         <div class="mt-8 flex flex-wrap items-center gap-2">
           <a href={localePath('/resume/', locale)} class="btn-primary">
             <Icon name="file" size={15} />
             {t(locale, 'home.viewResume')}
+          </a>
+          <a href={localePath('/services/', locale)} class="btn">
+            <Icon name="briefcase" size={15} />
+            {t(locale, 'home.services')}
           </a>
           {
             heroSocials.map((s) => (
@@ -101,12 +118,93 @@ const nextIndex = () => String(++n).padStart(2, '0');
     </div>
   </section>
 
+  {
+    profile.highlights.length > 0 && (
+      <div class="border-b border-line bg-surface">
+        <ul class="container-page grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {profile.highlights.map((h) => (
+            <li class="group/item">
+              <a href={h.url ? localePath(h.url, locale) : undefined} class="group flex h-full items-baseline gap-4 py-4 sm:block sm:px-6 sm:py-6 sm:group-first/item:pl-0">
+                <p class="w-32 shrink-0 text-xl font-semibold tracking-tight whitespace-nowrap text-accent sm:w-auto sm:text-2xl">{h.value}</p>
+                <p class="text-sm leading-snug text-muted transition group-hover:text-fg sm:mt-1">{h.label}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   <div class="container-page space-y-20 py-16">
+    {
+      featured.length > 0 && (
+        <section>
+          <SectionHeading index={`${nextIndex()} / featured`} title={t(locale, 'home.featured')} />
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((item) => {
+              const cat = categoryById.get(item.category);
+              return <ShowcaseCard item={item} locale={locale} size="lg" categoryLabel={cat?.title} icon={cat?.icon} />;
+            })}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      demoItem && (
+        <section class="card grid overflow-hidden md:grid-cols-[1.15fr_1fr]">
+          <a href={localePath(`/work/${demoItem.id}/#demo`, locale)} class="block aspect-[16/10] overflow-hidden border-b border-line md:border-r md:border-b-0" tabindex="-1" aria-hidden="true">
+            <img src="/uploads/showcase/recobot-sim.webp" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 hover:scale-[1.02]" />
+          </a>
+          <div class="flex flex-col items-start justify-center gap-3 p-6 sm:p-8">
+            <h2 class="text-2xl font-semibold tracking-tight">{t(locale, 'home.demoTitle')}</h2>
+            <p class="leading-relaxed text-muted">{t(locale, 'home.demoText')}</p>
+            <a href={localePath(`/work/${demoItem.id}/#demo`, locale)} class="btn-primary mt-2">
+              <Icon name="play" size={14} />
+              {t(locale, 'home.tryDemo')}
+            </a>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      jobs.length > 0 && (
+        <section>
+          <SectionHeading index={`${nextIndex()} / experience`} title={t(locale, 'home.experience')}>
+            <a href={localePath('/resume/', locale)} class="link text-sm">
+              {t(locale, 'home.fullResume')} →
+            </a>
+          </SectionHeading>
+          <ol class="divide-y divide-line border-y border-line">
+            {jobs.map((job) => (
+              <li class="grid gap-1 py-5 md:grid-cols-[11rem_1fr] md:gap-6">
+                <p class="font-mono text-xs text-muted md:pt-1">{formatRange(job.start, job.end, locale, { current: job.current })}</p>
+                <div>
+                  <h3 class="font-semibold leading-snug">{job.org}</h3>
+                  <p class="text-sm text-muted">{job.role}</p>
+                  {job.bullets[0] && <p class="mt-2 text-sm leading-relaxed [&_strong]:font-semibold" set:html={inlineMd(job.bullets[0])} />}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
     <!-- About + interests + news -->
     <section class="grid gap-10 md:grid-cols-[1.4fr_1fr]">
       <div>
         <SectionHeading index={`${nextIndex()} / about`} title={t(locale, 'nav.about')} />
-        {profile.about && <div class="space-y-4 leading-relaxed text-muted" set:html={blockMd(profile.about)} />}
+        {aboutIntro && <div class="space-y-4 leading-relaxed text-muted" set:html={blockMd(aboutIntro)} />}
+        {
+          aboutMore && (
+            <details class="more mt-4">
+              <summary>{t(locale, 'home.readMore')}</summary>
+              <div class="mt-4 space-y-4 leading-relaxed text-muted" set:html={blockMd(aboutMore)} />
+            </details>
+          )
+        }
         {
           profile.interests.length > 0 && (
             <div class="mt-6">
@@ -125,7 +223,7 @@ const nextIndex = () => String(++n).padStart(2, '0');
           <div>
             <SectionHeading index={`${nextIndex()} / news`} title={t(locale, 'home.news')} />
             <ol class="relative space-y-5 border-l border-line pl-5">
-              {news.slice(0, 6).map((item) => (
+              {news.slice(0, 4).map((item) => (
                 <li class="relative">
                   <span class="absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full border-2 border-bg bg-accent" />
                   <time datetime={isoDay(item.date)} class="font-mono text-xs text-muted">
@@ -148,45 +246,43 @@ const nextIndex = () => String(++n).padStart(2, '0');
     </section>
 
     {
-      featured.length > 0 && (
-        <section>
-          <SectionHeading index={`${nextIndex()} / featured`} title={t(locale, 'home.featured')} />
-          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((item) => {
-              const cat = categoryById.get(item.category);
-              return <ShowcaseCard item={item} locale={locale} size="lg" categoryLabel={cat?.title} icon={cat?.icon} />;
-            })}
-          </div>
-        </section>
-      )
-    }
-
-    {
       sections.map(({ category, items }) => (
         <section id={category.id}>
           <SectionHeading index={`${nextIndex()} / ${category.id}`} title={category.title} description={category.description} />
-          {category.layout === 'list' ? (
-            <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
-              {items.map((item) => (
-                <li>
-                  <a href={localePath(`/work/${item.id}/`, locale)} class="group flex items-center gap-4 px-4 py-3.5 transition hover:bg-accent-soft">
-                    <Icon name={category.icon ?? 'badge'} size={18} class="shrink-0 text-accent" />
-                    <div class="min-w-0 flex-1">
-                      <p class="font-medium leading-snug transition group-hover:text-accent">{item.title}</p>
-                      {item.org && <p class="text-sm text-muted">{item.org}</p>}
-                    </div>
-                    <span class="shrink-0 font-mono text-xs text-muted">{formatMonth(item.date, locale)}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
-                <ShowcaseCard item={item} locale={locale} categoryLabel={category.title} icon={category.icon} />
-              ))}
-            </div>
-          )}
+          {[items.slice(0, VISIBLE[category.layout]), items.slice(VISIBLE[category.layout])].map((group, i) => {
+            if (group.length === 0) return null;
+            const list =
+              category.layout === 'list' ? (
+                <ul class="divide-y divide-line rounded-xl border border-line bg-surface">
+                  {group.map((item) => (
+                    <li>
+                      <a href={localePath(`/work/${item.id}/`, locale)} class="group flex items-center gap-4 px-4 py-3.5 transition hover:bg-accent-soft">
+                        <Icon name={category.icon ?? 'badge'} size={18} class="shrink-0 text-accent" />
+                        <div class="min-w-0 flex-1">
+                          <p class="font-medium leading-snug transition group-hover:text-accent">{item.title}</p>
+                          {item.org && <p class="text-sm text-muted">{item.org}</p>}
+                        </div>
+                        <span class="shrink-0 font-mono text-xs text-muted">{formatMonth(item.date, locale)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.map((item) => (
+                    <ShowcaseCard item={item} locale={locale} categoryLabel={category.title} icon={category.icon} />
+                  ))}
+                </div>
+              );
+            return i === 0 ? (
+              list
+            ) : (
+              <details class="more mt-4">
+                <summary>{t(locale, 'home.showAll', { n: group.length })}</summary>
+                <div class="mt-4">{list}</div>
+              </details>
+            );
+          })}
         </section>
       ))
     }

@@ -1,14 +1,18 @@
 en:
   name: Shixuan Lin
   headline: AI Researcher / Engineer
-  tagline: Embodied AI · Deep Reinforcement Learning · Vision-Language-Action
+  tagline: Computer Vision · Deep Reinforcement Learning · LLM Systems
   affiliation: M.S. student, Miin Wu School of Computing, National Cheng Kung University
   bio: >-
-    I'm a master's student at National Cheng Kung University (NCKU) working on
-    **deep reinforcement learning**, **vision-language-action (VLA) models** and
-    **embodied AI**. I want robots and cameras to learn *how to see and how to move*
-    from experience — connecting perception to decision-making so that they work
-    reliably in the real world.
+    I build AI that sees, decides and gets used. My research teaches cameras and
+    robots *where to look and how to move* with **deep reinforcement learning**.
+    I also take AI systems from idea to launch, such as the **AI chat platform**
+    I built for the NCKU Library.
+  availability: Open to 2027 internships, new-grad roles and projects
+  highlights:
+    - { value: 32% → 82%, label: Camera-tracking success in simulation, url: /work/sarc-ptz/ }
+    - { value: 2 months, label: Library AI platform from requirements to launch, url: /services/ }
+    - { value: 1 of 7, label: NCKU graduate students selected for UC Berkeley BAIR, url: /resume/ }
   about: |-
     I am an M.S. student at the Miin Wu School of Computing, National Cheng Kung University (NCKU), advised by Prof. Yi-Yu Hsu, working on **embodied active tracking** with deep reinforcement learning.
 
@@ -37,7 +41,6 @@ en:
   motto: There is no best, only better.
   interests:
     - Deep Reinforcement Learning
-    - Vision-Language-Action Models
     - Embodied AI & Robot Learning
     - Active Visual Tracking
     - Vision-Language Models
@@ -49,9 +52,14 @@ en:
 zh-TW:
   name: 林世璿
   headline: AI 研究員／工程師
-  tagline: 具身智慧 · 深度強化學習 · 視覺-語言-動作模型
+  tagline: 電腦視覺 · 深度強化學習 · LLM 系統
   affiliation: 國立成功大學 敏求智慧運算學院 智慧科技系統碩士學程
-  bio: 我是林世璿，目前就讀成功大學敏求智慧運算學院碩士學程，研究**深度強化學習**、**視覺-語言-動作（VLA）模型**與**具身智慧**。我希望讓機器人與攝影機從經驗中學會「怎麼看、怎麼動」，把感知到決策真正串起來，並在真實世界中可靠運作。
+  bio: 我做的是會看、會判斷，也真正有人在用的 AI。研究上，我用**深度強化學習**教攝影機和機器人「看哪裡、怎麼動」；實務上，我把 AI 系統從想法一路做到上線，例如為成大圖書館打造的 **AI 對話平台**。
+  availability: 開放 2027 實習、新鮮人職缺與專案合作
+  highlights:
+    - { value: 32% → 82%, label: 模擬環境中的攝影機追蹤成功率, url: /work/sarc-ptz/ }
+    - { value: 2 個月, label: 圖書館 AI 平台從需求到上線, url: /services/ }
+    - { value: 七位之一, label: 成大獲選赴 UC Berkeley BAIR 的研究生, url: /resume/ }
   about: |-
     我是成功大學敏求智慧運算學院碩士生，指導教授是徐禕佑老師，研究**具身主動式追蹤**，主要方法是深度強化學習。
 
@@ -70,7 +78,6 @@ zh-TW:
   motto: 沒有最好，只有更好
   interests:
     - 深度強化學習
-    - 視覺-語言-動作模型
     - 具身智慧與機器人學習
     - 主動式視覺追蹤
     - 視覺語言模型

@@ -18,7 +18,7 @@
 
 | 內容 | 位置 | 格式 |
 | --- | --- | --- |
-| 個人資料、社群連結、網站設定、履歷章節順序 | `singletons/{profile,socials,settings,resume}.yaml` | |
+| 個人資料、社群連結、合作服務頁、網站設定、履歷章節順序 | `singletons/{profile,socials,services,settings,resume}.yaml` | |
 | 首頁分類區塊（Research、Projects…） | `categories/*.yaml` | 新增一個檔案，首頁就多一個區塊 |
 | 作品／研究／競賽／證照（含詳細頁） | `showcase/en/<slug>.md` 和 `showcase/zh-TW/<slug>.md` | 兩個語言的檔名必須相同 |
 | 學歷、經歷、技能、News | `education/` `experience/` `skills/` `news/` | YAML |

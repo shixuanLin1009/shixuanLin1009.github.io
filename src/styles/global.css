@@ -162,6 +162,19 @@
   .eyebrow {
     @apply font-mono text-xs tracking-wider text-accent uppercase;
   }
+  .more > summary {
+    @apply inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-accent;
+  }
+  .more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .more > summary::after {
+    content: '+';
+    @apply font-mono;
+  }
+  .more[open] > summary::after {
+    content: '−';
+  }
   .link {
     @apply text-accent underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent;
   }

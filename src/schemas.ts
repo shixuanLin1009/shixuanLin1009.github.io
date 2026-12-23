@@ -57,6 +57,8 @@ export const profileSchema = z.object({
   name: z.string(),
   headline: z.string(),
   tagline: z.string().optional(),
+  availability: z.string().optional(),
+  highlights: z.array(z.object({ value: z.string(), label: z.string(), url: z.string().optional() })).default([]),
   affiliation: z.string().optional(),
   bio: z.string(),
   about: z.string().optional(),
@@ -68,6 +70,24 @@ export const profileSchema = z.object({
   motto: z.string().optional(),
   interests: strings,
   nameVariants: strings,
+});
+
+const titled = { title: z.string(), text: z.string() };
+export const servicesSchema = z.object({
+  title: z.string(),
+  intro: z.string(),
+  services: z.array(z.object({ ...titled, icon: z.string().optional(), points: strings })).default([]),
+  case: z.object({
+    title: z.string(),
+    client: z.string(),
+    role: z.string(),
+    slug: z.string().optional(),
+    challenge: z.string(),
+    solution: z.string(),
+    results: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    deliverables: strings,
+  }),
+  process: z.array(z.object(titled)).default([]),
 });
 
 export const socialsSchema = z.preprocess(
